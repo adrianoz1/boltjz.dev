@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunidade Boltzin ⚡ | Bolt</title>
+<meta name="description" content="Entre na Comunidade Boltzin, o grupo gratuito do canal Bolt no WhatsApp.">
+<link rel="canonical" href="https://boltjz.dev/">
+<meta name="theme-color" content="#170f26">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://boltjz.dev/">
+<meta property="og:title" content="Comunidade Boltzin ⚡">
+<meta property="og:description" content="O grupo gratuito do canal Bolt no WhatsApp.">
+<meta property="og:image" content="https://boltjz.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="cubano.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Cubano;src:url(cubano.ttf) format("truetype");font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#170f26}
+body{min-height:100vh;min-height:100svh;display:flex;background:#170f26;color:#fff;font-family:Cubano,Impact,sans-serif;font-weight:400;text-transform:uppercase;text-align:center}
+main{margin:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3.5svh,32px)}
+img{display:block;height:min(34svh,300px);width:auto;max-width:70vw;object-fit:contain;filter:drop-shadow(0 12px 32px #0009)}
+h1{font-weight:400;line-height:.95;text-shadow:0 4px 0 #170f26,0 0 24px #170f26cc}
+h1 span{display:block;font-size:clamp(28px,7vw,52px)}
+h1 strong{display:block;font-weight:400;font-size:clamp(64px,19vw,150px)}
+a{color:#fff;text-decoration:none}
+a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.entrar{background:#ffd13d;color:#170f26;font-size:clamp(22px,6vw,30px);padding:18px 36px;border-radius:14px;box-shadow:0 6px 0 #a87f0a,0 14px 32px #0008;transition:transform .12s}
+.entrar:hover{transform:translateY(-2px)}
+.entrar:active{transform:translateY(3px)}
+.yt{font-size:18px;letter-spacing:.04em;padding:10px;text-shadow:0 2px 6px #000}
+.yt:hover{text-decoration:underline}
+#cabeca{position:relative;z-index:10;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#cabeca img{animation:treme .4s steps(1) infinite}
+.carregando,.carregando *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.carregando #cabeca{pointer-events:none}
+.carregando #cabeca img{animation-duration:.3s}
+@keyframes treme{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-.7px,.3px) rotate(-.25deg)}40%{transform:translate(.7px,-.3px) rotate(.2deg)}60%{transform:translate(-.3px,-.6px) rotate(.12deg)}80%{transform:translate(.3px,.6px) rotate(-.2deg)}}
+@media (prefers-reduced-motion:reduce){.entrar{transition:none}#cabeca img{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="cabeca"><img src="bolt.webp" alt="" width="460" height="640" fetchpriority="high" draggable="false"></div>
+<h1><span>Comunidade</span> <strong>Boltzin</strong></h1>
+<a class="entrar" href="https://chat.whatsapp.com/Dod4Z50Nr5KJHw0roRe775">Entrar no WhatsApp</a>
+<a class="yt" href="https://www.youtube.com/@boltjz">YouTube</a>
+</main>
+<script>
+// Brincadeira: o mouse "pega" a cabeça ao passar por cima; um clique ou Esc solta. No toque, é arrastar.
+(() => {
+  const cabeca = document.getElementById('cabeca');
+  let x = 0, y = 0, dx = 0, dy = 0, preso = null, podePegar = true;
+  const limita = (v, min, max) => Math.min(Math.max(v, min), max);
+  const move = () => { cabeca.style.transform = `translate(${x}px,${y}px)`; };
+  function pega(e) {
+    preso = e.pointerType; dx = e.clientX - x; dy = e.clientY - y;
+    if (preso === 'mouse') document.body.classList.add('carregando');
+  }
+  function solta() {
+    if (preso === 'mouse') podePegar = false;
+    preso = null; document.body.classList.remove('carregando');
+  }
+  cabeca.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && podePegar && !preso) pega(e); });
+  cabeca.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') pega(e); });
+  addEventListener('pointermove', e => {
+    const r = cabeca.getBoundingClientRect();
+    if (preso) {
+      const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+      x = limita(e.clientX - dx, x - r.left, x + w - r.right);
+      y = limita(e.clientY - dy, y - r.top, y + h - r.bottom);
+      move();
+    } else if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+      podePegar = true;
+    }
+  });
+  // o clique que solta não pode abrir um link que esteja embaixo
+  addEventListener('click', e => { if (preso === 'mouse') { e.preventDefault(); e.stopPropagation(); solta(); } }, true);
+  addEventListener('pointerup', e => { if (preso && e.pointerType !== 'mouse') solta(); });
+  addEventListener('pointercancel', solta);
+  addEventListener('keydown', e => { if (e.key === 'Escape') solta(); });
+  document.documentElement.addEventListener('pointerleave', solta);
+  addEventListener('blur', solta);
+  addEventListener('resize', () => { solta(); x = y = 0; move(); });
+})();
+</script>
+</body>
+</html>
