@@ -134,7 +134,7 @@ h2 em{font-style:normal;color:var(--amarelo)}
 
 .contador{margin-top:26px;color:var(--suave);font-size:16px}
 .contador span{margin-right:8px}
-.contador b{font-family:var(--titulo);font-weight:400;color:var(--amarelo);font-size:28px;margin-left:6px}
+.contador b{display:inline-block;min-width:1.15em;font-variant-numeric:tabular-nums;font-family:var(--titulo);font-weight:400;color:var(--amarelo);font-size:28px;margin-left:6px}
 .prazo{margin-top:10px;font-size:15px;font-weight:700;background:#170f2614;border-radius:10px;padding:8px 12px;display:inline-block}
 [hidden]{display:none!important}
 /* faq */
@@ -171,7 +171,7 @@ footer a{color:#fff}
     <p>Durante um mês eu te ajudo a se preparar para entrevistas, organizar os estudos e tomar as decisões de carreira, com encontros toda semana e contato direto comigo no WhatsApp.</p>
     <a class="btn" href="#preco">Quero a consultoria
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <div class="contador" data-aberta aria-live="off"><span>Fecha em</span><b data-d>--</b>d <b data-h>--</b>h <b data-m>--</b>min</div>
+    <div class="contador" data-aberta aria-live="off"><span>Fecha em</span><b data-d>--</b>d <b data-h>--</b>h <b data-m>--</b>min <b data-s>--</b>s</div>
     <div class="selos">
       <span><b>4</b> encontros ao vivo</span>
       <span><b>1</b> por semana</span>
@@ -371,10 +371,10 @@ footer a{color:#fff}
   function tick() {
     const ms = FECHA - Date.now();
     if (ms <= 0) { fechar(); return; }
-    const m = Math.floor(ms / 60000);
+    const t = Math.floor(ms / 1000);
     const set = (k, v) => q('[data-' + k + ']').forEach(e => e.textContent = String(v).padStart(2, '0'));
-    set('d', Math.floor(m / 1440)); set('h', Math.floor(m / 60) % 24); set('m', m % 60);
-    setTimeout(tick, 30000);
+    set('d', Math.floor(t / 86400)); set('h', Math.floor(t / 3600) % 24); set('m', Math.floor(t / 60) % 60); set('s', t % 60);
+    setTimeout(tick, 1000 - (ms % 1000));
   }
   tick();
 })();
