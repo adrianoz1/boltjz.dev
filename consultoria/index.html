@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultoria 1:1 com o Adriano ⚡ | Bolt</title>
+<meta name="description" content="Um mês de consultoria com um programador com mais de 15 anos de mercado: preparação para entrevista, estudo compartilhado e carreira dev. 4 encontros e contato direto no WhatsApp.">
+<link rel="canonical" href="https://boltjz.dev/consultoria/">
+<meta name="theme-color" content="#170f26">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://boltjz.dev/consultoria/">
+<meta property="og:title" content="Consultoria 1:1 com o Adriano ⚡">
+<meta property="og:description" content="1 mês, 4 encontros ao vivo e contato direto no WhatsApp. Entrevista, estudo e carreira dev.">
+<meta property="og:image" content="https://boltjz.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../cubano.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Cubano;src:url(../cubano.ttf) format("truetype");font-display:swap}
+:root{
+  --bg:#170f26;--bg2:#21163a;--card:#2a1d48;--linha:#ffffff1a;
+  --amarelo:#ffd13d;--amarelo-escuro:#a87f0a;--texto:#fff;--suave:#cfc6e6;
+  --titulo:Cubano,Impact,sans-serif;
+  --corpo:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:var(--texto);font-family:var(--corpo);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.wrap{width:min(1080px,100% - 40px);margin:0 auto}
+section{padding:clamp(56px,10vw,104px) 0}
+h1,h2,h3,.preco,.tag,.btn,.num{font-family:var(--titulo);font-weight:400;text-transform:uppercase}
+h2{font-size:clamp(34px,6vw,58px);line-height:.95;text-align:center;margin-bottom:clamp(28px,5vw,48px);text-shadow:0 4px 0 #0007}
+h2 em{font-style:normal;color:var(--amarelo)}
+.sub{color:var(--suave);text-align:center;max-width:640px;margin:-24px auto 40px}
+
+/* botão no estilo da página da comunidade */
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--amarelo);color:var(--bg);text-decoration:none;font-size:clamp(20px,5vw,26px);padding:18px 34px;border-radius:14px;box-shadow:0 6px 0 var(--amarelo-escuro),0 14px 32px #0008;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px)}
+.btn svg{width:.9em;height:.9em}
+
+/* topo */
+.topo{padding:20px 0}
+.topo .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--titulo);font-size:24px;text-decoration:none;text-transform:uppercase}
+.logo span{color:var(--amarelo)}
+.topo nav a{color:var(--suave);text-decoration:none;font-size:15px;margin-left:20px}
+.topo nav a:hover{color:#fff}
+
+/* hero */
+.hero{padding-top:clamp(32px,7vw,72px);text-align:center;background:radial-gradient(60% 60% at 50% 0%,#3a2463 0%,transparent 70%)}
+.tag{display:inline-block;background:#ffd13d1f;color:var(--amarelo);border:1px solid #ffd13d55;font-size:15px;letter-spacing:.06em;padding:8px 16px;border-radius:99px;margin-bottom:24px}
+.hero h1{font-size:clamp(44px,9.5vw,104px);line-height:.92;text-shadow:0 5px 0 #0008;max-width:960px;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--amarelo)}
+.hero p{color:var(--suave);font-size:clamp(18px,2.4vw,22px);max-width:660px;margin:28px auto 36px}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:36px;color:var(--suave);font-size:15px}
+.selos b{color:#fff}
+
+/* cartões */
+.grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:28px}
+.card .ico{width:48px;height:48px;border-radius:12px;background:var(--amarelo);color:var(--bg);display:grid;place-items:center;font-size:24px;margin-bottom:18px}
+.card h3{font-size:24px;line-height:1.05;margin-bottom:10px}
+.card p{color:var(--suave);font-size:16px}
+.card ul{list-style:none;margin-top:14px}
+.card li{color:var(--suave);font-size:15px;padding-left:20px;position:relative;margin-top:6px}
+.card li::before{content:"⚡";position:absolute;left:0;font-size:12px;top:3px}
+
+.faixa{background:var(--bg2)}
+
+/* como funciona */
+.semanas{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.semana{border-top:3px solid var(--amarelo);padding-top:18px}
+.num{color:var(--amarelo);font-size:18px;letter-spacing:.05em}
+.semana h3{font-size:26px;margin:6px 0 8px}
+.semana p{color:var(--suave);font-size:16px}
+
+/* sobre */
+.sobre{display:grid;gap:clamp(28px,5vw,64px);grid-template-columns:1fr;align-items:start}
+@media (min-width:860px){.sobre{grid-template-columns:.9fr 1.1fr}}
+.sobre h2{text-align:left;margin-bottom:20px}
+.sobre .texto p{color:var(--suave);margin-bottom:16px}
+.sobre .texto p b{color:#fff}
+.numeros{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:28px}
+.numeros div{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:16px 12px;text-align:center}
+.numeros strong{display:block;font-family:var(--titulo);font-weight:400;font-size:clamp(30px,5vw,40px);color:var(--amarelo);line-height:1}
+.numeros span{font-size:13px;color:var(--suave)}
+.linkedin{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:#fff;font-weight:700;text-decoration:none;border:1px solid var(--linha);background:var(--card);padding:12px 18px;border-radius:12px}
+.linkedin:hover{border-color:var(--amarelo)}
+.linkedin svg{width:20px;height:20px;color:#0a66c2;background:#fff;border-radius:3px}
+.linha-tempo{list-style:none;border-left:2px solid var(--linha);margin-left:8px}
+.linha-tempo li{position:relative;padding:0 0 26px 28px}
+.linha-tempo li:last-child{padding-bottom:0}
+.linha-tempo li::before{content:"";position:absolute;left:-9px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--amarelo)}
+.linha-tempo details{border:0;padding:0}
+.linha-tempo summary{display:block;font-weight:400;font-size:inherit;list-style:none;cursor:pointer;position:relative;padding-right:28px}
+.linha-tempo summary::-webkit-details-marker{display:none}
+.linha-tempo summary::after{content:"+";position:absolute;right:0;top:0;font-family:var(--titulo);color:var(--amarelo);font-size:22px;line-height:1}
+.linha-tempo details[open] summary::after{content:"–"}
+.linha-tempo details>p{margin-top:8px}
+.linha-tempo details>small{margin-top:14px}
+.linha-tempo li.agora::before{background:var(--amarelo)}
+.linha-tempo h3{font-size:22px;line-height:1.1}
+.linha-tempo small{display:block;color:var(--amarelo);font-size:14px;margin:2px 0 4px}
+.linha-tempo p{color:var(--suave);font-size:15px}
+
+.formacao{margin-top:40px;background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:22px 24px}
+.formacao h3{font-size:22px;margin-bottom:6px}
+.curso{display:flex;gap:14px;align-items:flex-start;padding-top:14px}
+.ico-f{flex:none;width:40px;height:40px;border-radius:10px;background:var(--amarelo);display:grid;place-items:center;font-size:20px}
+.curso b{display:block;font-size:16px}
+.curso small{display:block;color:var(--suave);font-size:14px;margin-top:2px}
+/* preço, no formato do cartão de exemplo */
+.oferta{display:flex;justify-content:center}
+.preco-card{width:min(560px,100%);background:linear-gradient(160deg,#ffdc63 0%,var(--amarelo) 55%,#f2bb1d 100%);color:var(--bg);border-radius:28px;padding:clamp(28px,6vw,48px);text-align:center;box-shadow:0 24px 60px #0009}
+.preco-card h3{font-size:clamp(40px,8vw,60px);line-height:1}
+.preco-card .linha-sub{font-size:19px;margin-top:6px;opacity:.85}
+.preco{display:flex;justify-content:center;align-items:flex-start;gap:8px;margin:22px 0 4px;line-height:.85}
+.preco small{font-size:clamp(26px,5vw,36px);margin-top:12px}
+.preco strong{font-weight:400;font-size:clamp(104px,24vw,168px);letter-spacing:-.02em}
+.preco-card .periodo{font-size:18px;font-weight:600}
+.preco-card ul{list-style:none;text-align:left;margin:30px auto 34px;max-width:400px}
+.preco-card li{display:flex;gap:14px;align-items:center;font-size:19px;font-weight:600;padding:8px 0}
+.preco-card li i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.preco-card li i svg{width:14px;height:14px}
+.preco-card .btn{width:100%;justify-content:center;background:var(--bg);color:#fff;box-shadow:0 6px 0 #000,0 14px 32px #0006}
+.preco-card .obs{font-size:14px;margin-top:18px;opacity:.75}
+
+.contador{margin-top:26px;color:var(--suave);font-size:16px}
+.contador span{margin-right:8px}
+.contador b{font-family:var(--titulo);font-weight:400;color:var(--amarelo);font-size:28px;margin-left:6px}
+.prazo{margin-top:10px;font-size:15px;font-weight:700;background:#170f2614;border-radius:10px;padding:8px 12px;display:inline-block}
+[hidden]{display:none!important}
+/* faq */
+.faq{max-width:760px;margin:0 auto}
+details{border-bottom:1px solid var(--linha);padding:20px 0}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:19px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--titulo);color:var(--amarelo);font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--suave);margin-top:10px;font-size:17px}
+
+.final{text-align:center}
+.final p{color:var(--suave);max-width:560px;margin:-20px auto 32px}
+footer{padding:36px 0 48px;text-align:center;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+footer a{color:#fff}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="../">Bolt<span>⚡</span></a>
+    <nav><a href="#como-funciona">Como funciona</a><a href="#quem-sou">Quem sou</a><a href="#preco">Preço</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <span class="tag" data-aberta>Primeira turma · inscrições até 31/12</span><span class="tag" data-fechada hidden>Turma fechada · próxima abre em fevereiro</span>
+    <h1>Um mês com um dev <em>sênior</em> do seu lado</h1>
+    <p>Durante um mês eu te ajudo a se preparar para entrevistas, organizar os estudos e tomar as decisões de carreira, com encontros toda semana e contato direto comigo no WhatsApp.</p>
+    <a class="btn" href="#preco">Quero a consultoria
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="contador" data-aberta aria-live="off"><span>Fecha em</span><b data-d>--</b>d <b data-h>--</b>h <b data-m>--</b>min</div>
+    <div class="selos">
+      <span><b>4</b> encontros ao vivo</span>
+      <span><b>1</b> por semana</span>
+      <span>WhatsApp <b>direto comigo</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="faixa" id="como-ajudo">
+  <div class="wrap">
+    <h2>No que eu <em>te ajudo</em></h2>
+    <p class="sub">A gente define o foco no primeiro encontro, de acordo com o momento em que você está.</p>
+    <div class="grade">
+      <article class="card">
+        <div class="ico" aria-hidden="true">🎯</div>
+        <h3>Preparação para entrevista</h3>
+        <p>Do currículo à proposta, com o olhar de quem já esteve dos dois lados da mesa.</p>
+        <ul>
+          <li>Simulação de entrevista técnica com feedback</li>
+          <li>Como contar seus projetos como case</li>
+          <li>Revisão de currículo e LinkedIn</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">📚</div>
+        <h3>Estudo compartilhado</h3>
+        <p>Um plano de estudo feito para você, e alguém acompanhando de perto para você não largar no meio.</p>
+        <ul>
+          <li>Plano semanal com metas claras</li>
+          <li>Dúvidas resolvidas no WhatsApp</li>
+          <li>Revisão do que você construiu</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">🤖</div>
+        <h3>IA no dia a dia de dev</h3>
+        <p>Como usar IA para programar de verdade, sem hype, do jeito que eu uso no trabalho.</p>
+        <ul>
+          <li>Claude Code, agentes e MCP na prática</li>
+          <li>Onde a IA ajuda e onde ela atrapalha</li>
+          <li>Projetos para o seu portfólio</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ico" aria-hidden="true">🚀</div>
+        <h3>Próximo passo na carreira</h3>
+        <p>Júnior para pleno, pleno para sênior, sênior para especialista: o que muda e o que é cobrado.</p>
+        <ul>
+          <li>Como se posicionar para a promoção</li>
+          <li>Trabalho remoto e mercado atual</li>
+          <li>Tech lead ou carreira técnica?</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona">
+  <div class="wrap">
+    <h2>Como <em>funciona</em></h2>
+    <div class="semanas">
+      <div class="semana"><span class="num">Semana 1</span><h3>Diagnóstico</h3><p>Entendo onde você está e aonde quer chegar. Saímos com um plano para o mês.</p></div>
+      <div class="semana"><span class="num">Semana 2</span><h3>Mão na massa</h3><p>Estudo, projeto ou preparação para entrevista, de acordo com o seu objetivo.</p></div>
+      <div class="semana"><span class="num">Semana 3</span><h3>Ajuste fino</h3><p>Revisamos o que você fez, corrigimos a rota e atacamos os pontos fracos.</p></div>
+      <div class="semana"><span class="num">Semana 4</span><h3>Fechamento</h3><p>Simulação final ou entrega, e um plano para você seguir sozinho depois.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa" id="quem-sou">
+  <div class="wrap sobre">
+    <div class="texto">
+      <h2>Quem vai <em>te acompanhar</em></h2>
+      <p>Eu sou o <b>Adriano Almeida</b>, programador há mais de 15 anos. Comecei em Lajeado, me formei em Sistemas de Informação na UFSM e passei por startups, fintechs e empresas grandes, como dev, tech lead e hoje especialista.</p>
+      <p>Na Z1 fui tech lead do time de Crédito. No PicPay, entrei como sênior em CX Core e hoje sou <b>Especialista em Engenharia de Software (Staff)</b> na área de Governança.</p>
+      <p>Também crio conteúdo sobre <b>IA sem hype e carreira dev de verdade</b> no @aa2dev e no canal Bolt. A consultoria é a versão de perto disso.</p>
+      <div class="numeros">
+        <div><strong>15+</strong><span>anos programando</span></div>
+        <div><strong>6</strong><span>empresas, de agência a fintech grande</span></div>
+      </div>
+      <a class="linkedin" href="https://www.linkedin.com/in/adrianoluisalmeida/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+        Ver meu LinkedIn completo</a>
+    </div>
+    <div class="coluna">
+    <ol class="linha-tempo">
+      <li class="agora"><details open>
+        <summary><h3>PicPay</h3><small>Especialista em Engenharia de Software I (Staff) · ago/2026 – hoje</small></summary>
+        <p>Depois de 1 ano e meio em CX Core, fui convidado a assumir um desafio estratégico na área de Governança (TPG), como especialista, para evoluir, simplificar e deixar mais eficientes os processos de Gestão de Mudanças (GMUD).</p>
+        <small>Senior Software Engineer · jan/2025 – ago/2026</small>
+        <p>Projetos estratégicos de CX Core: soluções de integração de APIs para reduzir a complexidade técnica e aumentar a eficiência e a escala dos atendimentos humanos e com IA.</p>
+      </details></li>
+      <li><details>
+        <summary><h3>Z1</h3><small>Tech Lead · jul/2023 – nov/2024</small></summary>
+        <p>Liderança técnica do time de Crédito: planejamento, gestão e desenvolvimento do principal produto de crédito da empresa, o Pix Parcelado.</p>
+        <p>Desenvolvedor e líder do Chatbot com IA feito internamente, que passou a resolver sozinho mais de 60% dos casos de atendimento.</p>
+        <small>Senior Software Engineer · mar/2022 – jul/2023</small>
+        <p>Desenvolvimento com infraestrutura como código (IaC), bancos NoSQL e mais.</p>
+      </details></li>
+      <li><details>
+        <summary><h3>Vórtx</h3><small>Software Development Analyst · ago/2020 – fev/2022</small></summary>
+        <p>Desenvolvimento full stack de aplicações internas para a área de Corporate Trust.</p>
+        <p>Tech lead em squad de low code e full stack em squad de tokenização de ativos financeiros, com JavaScript (React, Angular e Node.js) e C# (.NET Core).</p>
+      </details></li>
+      <li><details>
+        <summary><h3>CRM PipeRun</h3><small>Full Stack Developer Pleno · mar/2020 – ago/2020</small></summary>
+        <p>Desenvolvimento de um CRM focado em vendas, com PHP (Laravel) e JavaScript (Vue.js e Node.js).</p>
+      </details></li>
+      <li><details>
+        <summary><h3>Taskka</h3><small>Full Stack Developer · nov/2015 – mai/2019</small></summary>
+        <p>Planejamento, desenvolvimento e manutenção de sites e sistemas (PHP, JavaScript, WordPress, CodeIgniter, Laravel e React Native), banco MySQL, servidores na DigitalOcean e suporte das aplicações em produção.</p>
+      </details></li>
+      <li><details>
+        <summary><h3>Itcode Soluções Web</h3><small>Estagiário → Web Developer · mai/2013 – jul/2015</small></summary>
+        <p>Onde tudo começou, em Lajeado: desenvolvimento e manutenção de sites e sistemas em PHP, JavaScript e CodeIgniter, com banco MySQL.</p>
+      </details></li>
+    </ol>
+    <div class="formacao">
+      <h3>Formação</h3>
+      <div class="curso"><span class="ico-f" aria-hidden="true">🎓</span><div><b>Universidade Federal de Santa Maria (UFSM)</b><small>Bacharelado em Sistemas de Informação · 2015 – 2019</small></div></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="preco">
+  <div class="wrap">
+    <h2>Quanto <em>custa</em></h2>
+    <div class="oferta">
+      <div class="preco-card">
+        <h3>Consultoria</h3>
+        <p class="linha-sub">1:1, comigo, durante 1 mês</p>
+        <div class="preco" aria-label="597 reais"><small>R$</small><strong>597</strong></div>
+        <p class="periodo">por 1 mês de consultoria</p>
+        <p class="prazo" data-aberta>Inscrições até 31/12 às 23h59 · encontros a partir de 05/01</p>
+        <ul>
+          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffd13d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i>4 encontros ao vivo, 1 por semana</li>
+          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffd13d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i>Contato direto comigo no WhatsApp</li>
+          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffd13d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i>Plano de estudo feito para você</li>
+          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffd13d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i>Simulação de entrevista com feedback</li>
+          <li><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffd13d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i>Revisão de currículo e LinkedIn</li>
+        </ul>
+        <a class="btn" data-checkout href="https://pay.kiwify.com.br/FDR9Pqu">Quero a consultoria
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="obs" data-aberta>Turmas pequenas para eu conseguir acompanhar cada pessoa de perto. Depois que a turma fecha, as inscrições só abrem de novo no mês seguinte.</p>
+        <p class="obs" data-fechada hidden>A primeira turma está em andamento. Entre na Comunidade Boltzin para saber quando abre a próxima.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faixa">
+  <div class="wrap">
+    <h2>Perguntas <em>frequentes</em></h2>
+    <div class="faq">
+      <details><summary>Quando começa?</summary><p>As inscrições da primeira turma vão até 31/12. Os encontros começam na semana de 05/01 e vão até o começo de fevereiro. Depois disso abre uma nova turma.</p></details>
+      <details><summary>Pra quem é a consultoria?</summary><p>Pra quem quer entrar no mercado, mudar de emprego ou subir de nível como dev, e quer alguém experiente acompanhando de perto em vez de estudar sozinho.</p></details>
+      <details><summary>Como são os encontros?</summary><p>São online, por chamada de vídeo, uma vez por semana durante um mês. Marcamos o melhor horário juntos.</p></details>
+      <details><summary>Como funciona o contato pelo WhatsApp?</summary><p>Durante o mês você fala direto comigo para tirar dúvidas, mandar código, currículo ou o que estiver estudando, sem esperar o próximo encontro.</p></details>
+      <details><summary>Preciso já saber programar?</summary><p>Não. A gente começa de onde você está. O plano do mês é montado no primeiro encontro com base no seu nível e no seu objetivo.</p></details>
+      <details><summary>E depois do mês?</summary><p>Você sai com um plano para seguir sozinho. Se quiser continuar comigo, dá para renovar por mais um mês.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Bora <em>começar?</em></h2>
+    <p>Um mês, quatro encontros e alguém do seu lado para te ajudar no próximo passo.</p>
+    <a class="btn" href="#preco">Quero a consultoria
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Feito pelo <a href="../">Bolt ⚡</a> · <a href="https://www.youtube.com/@boltjz">YouTube</a> · <a href="https://www.linkedin.com/in/adrianoluisalmeida/">LinkedIn</a></div>
+</footer>
+<script>
+// Turma: até FECHA o botão leva ao checkout; depois, a página mostra "turma fechada"
+// e manda para a comunidade. Para abrir a próxima turma, troque FECHA (e os textos com 31/12 e 05/01).
+// Lembre de desativar o checkout na Kiwify quando a turma fechar.
+(() => {
+  const FECHA = new Date('2026-12-31T23:59:59-03:00');
+  const ESPERA = 'https://chat.whatsapp.com/Dod4Z50Nr5KJHw0roRe775';
+  const q = s => document.querySelectorAll(s);
+  function fechar() {
+    q('[data-aberta]').forEach(e => e.hidden = true);
+    q('[data-fechada]').forEach(e => e.hidden = false);
+    q('[data-checkout]').forEach(a => {
+      a.href = ESPERA;
+      a.firstChild.textContent = 'Entrar na lista de espera ';
+    });
+    q('a.btn[href="#preco"]').forEach(a => a.firstChild.textContent = 'Ver a próxima turma ');
+  }
+  function tick() {
+    const ms = FECHA - Date.now();
+    if (ms <= 0) { fechar(); return; }
+    const m = Math.floor(ms / 60000);
+    const set = (k, v) => q('[data-' + k + ']').forEach(e => e.textContent = String(v).padStart(2, '0'));
+    set('d', Math.floor(m / 1440)); set('h', Math.floor(m / 60) % 24); set('m', m % 60);
+    setTimeout(tick, 30000);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
