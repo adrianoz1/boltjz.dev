@@ -43,9 +43,17 @@ a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .carregando #cabeca img{animation-duration:.3s}
 @keyframes treme{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-.7px,.3px) rotate(-.25deg)}40%{transform:translate(.7px,-.3px) rotate(.2deg)}60%{transform:translate(-.3px,-.6px) rotate(.12deg)}80%{transform:translate(.3px,.6px) rotate(-.2deg)}}
 @media (prefers-reduced-motion:reduce){.entrar{transition:none}#cabeca img{animation:none}}
+.aviso{position:fixed;top:0;left:0;right:0;z-index:5;display:block;overflow:hidden;background:#ffd13d;color:#170f26;font-size:16px;letter-spacing:.03em;padding:10px 0;white-space:nowrap;box-shadow:0 4px 18px #0007}
+.aviso:hover{text-decoration:none;background:#ffdc63}
+.aviso .faixa{display:inline-flex;animation:passa 28s linear infinite}
+.aviso .faixa span{padding-right:56px}
+@keyframes passa{to{transform:translateX(-50%)}}
+main{padding-top:64px}
+@media (prefers-reduced-motion:reduce){.aviso .faixa{animation:none}}
 </style>
 </head>
 <body>
+<a class="aviso" id="aviso" href="consultoria/" aria-label="Primeira turma de mentoria 1:1 aberta, inscrições até 31/12. Saiba mais."><div class="faixa" aria-hidden="true"><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span><span>⚡ Primeira turma de mentoria 1:1 aberta · inscrições até 31/12 · clique e saiba mais →</span></div></a>
 <main>
 <div id="cabeca"><img src="bolt.webp" alt="" width="460" height="640" fetchpriority="high" draggable="false"></div>
 <h1><span>Comunidade</span> <strong>Boltzin</strong></h1>
@@ -89,6 +97,10 @@ a:focus-visible{outline:3px solid #fff;outline-offset:4px}
   addEventListener('blur', solta);
   addEventListener('resize', () => { solta(); x = y = 0; move(); });
 })();
+</script>
+<script>
+// some com o aviso da turma depois que as inscrições fecham
+if (Date.now() > new Date('2026-12-31T23:59:59-03:00')) document.getElementById('aviso').remove();
 </script>
 </body>
 </html>
