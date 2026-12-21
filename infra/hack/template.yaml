@@ -52,6 +52,8 @@ Resources:
       MailFromAttributes:
         MailFromDomain: !Sub mail.${Domain}
         BehaviorOnMxFailure: USE_DEFAULT_VALUE
+      ConfigurationSetAttributes:
+        ConfigurationSetName: !Ref SendingConfigSet
 
   # no sandbox do SES o destino tambem precisa estar verificado
   ForwardToIdentity:
@@ -229,6 +231,124 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*/cancelar
+
+  # ---------- bounces e reclamacoes -> remove das listas ----------
+  SendingConfigSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: boltjz-envios
+
+  FeedbackTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: boltjz-bounces-e-spam
+
+  FeedbackTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref FeedbackTopic]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref FeedbackTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  FeedbackEventDestination:
+    Type: AWS::SES::ConfigurationSetEventDestination
+    DependsOn: FeedbackTopicPolicy
+    Properties:
+      ConfigurationSetName: !Ref SendingConfigSet
+      EventDestination:
+        Name: bounces-e-spam
+        Enabled: true
+        MatchingEventTypes: [bounce, complaint]
+        SnsDestination:
+          TopicARN: !Ref FeedbackTopic
+
+  BouncesRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: limpar-listas
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:DeleteItem, dynamodb:Scan]
+                Resource:
+                  - !GetAtt SubscribersTable.Arn
+                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${LegacyListTable}
+              - Effect: Allow
+                Action: ses:ListSuppressedDestinations
+                Resource: "*"
+
+  BouncesFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: boltjz-limpar-bounces
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: src/bounces
+      MemorySize: 256
+      Timeout: 120
+      Role: !GetAtt BouncesRole.Arn
+      Environment:
+        Variables:
+          TABLES: !Sub ${SubscribersTable},${LegacyListTable}
+
+  BouncesLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/boltjz-limpar-bounces
+      RetentionInDays: 30
+
+  BouncesSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref FeedbackTopic
+      Protocol: lambda
+      Endpoint: !GetAtt BouncesFunction.Arn
+
+  BouncesSnsPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BouncesFunction
+      Action: lambda:InvokeFunction
+      Principal: sns.amazonaws.com
+      SourceArn: !Ref FeedbackTopic
+
+  BouncesSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: boltjz-limpar-bounces-diario
+      ScheduleExpression: cron(0 9 * * ? *)
+      State: ENABLED
+      Targets:
+        - Id: limpar
+          Arn: !GetAtt BouncesFunction.Arn
+          Input: '{"dias": 3}'
+
+  BouncesSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BouncesFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt BouncesSchedule.Arn
 
   # ---------- recebimento: noreply@ -> email pessoal ----------
   MailBucket:
