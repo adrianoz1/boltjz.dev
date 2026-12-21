@@ -115,7 +115,7 @@ def handler(event, context):
             # já inscrito: responde igual e não manda email de novo
             return resposta(200, {"ok": True, "jaInscrito": True})
         log.exception("erro ao gravar")
-        return resposta(500, {"ok": False, "erro": "Deu ruim aqui. Tenta de novo em instantes."})
+        return resposta(500, {"ok": False, "erro": "Não foi possível fazer sua inscrição agora. Tente de novo em instantes."})
 
     try:
         enviar_confirmacao(email, nome)
@@ -133,28 +133,28 @@ def handler(event, context):
 
 def enviar_confirmacao(email, nome):
     primeiro = nome.split(" ")[0] if nome else ""
-    oi = f"Fala, {primeiro}!" if primeiro else "Fala!"
+    oi = f"Olá, {primeiro}!" if primeiro else "Olá!"
     texto = (
         f"{oi}\n\n"
-        "Tua inscrição no curso gratuito de hacker ético do Bolt tá confirmada.\n\n"
+        "Sua inscrição no curso gratuito de hacker ético do Bolt está confirmada.\n\n"
         "As aulas começam a sair em janeiro. Quando a primeira estiver no ar, "
-        "eu te mando aqui neste email o link para acessar a plataforma e assistir.\n\n"
-        "Até lá, fica de olho no canal: https://www.youtube.com/@boltjz\n\n"
+        "você vai receber neste email o link para acessar a plataforma e assistir às aulas.\n\n"
+        "Até lá, fique de olho no canal: https://www.youtube.com/@boltjz\n\n"
         "Valeu,\nBolt ⚡\n\n"
         "Você recebeu este email porque se inscreveu em boltjz.dev/hack. "
-        "Se não foi você, é só ignorar."
+        "Se não foi você, basta ignorar esta mensagem."
     )
     html = f"""<!doctype html><html lang="pt-BR"><body style="margin:0;background:#0a011a;padding:32px 16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#170f26;border-radius:18px;padding:32px;color:#ffffff">
 <tr><td style="font-size:22px;font-weight:800;letter-spacing:.02em">BOLT <span style="color:#ffd13d">⚡</span></td></tr>
-<tr><td style="padding-top:24px;font-size:26px;font-weight:800;line-height:1.15">{oi}<br>Tua inscrição tá <span style="color:#ffd13d">confirmada</span>.</td></tr>
-<tr><td style="padding-top:18px;font-size:16px;line-height:1.6;color:#cfc6e6">Você tá na lista do curso gratuito de <b style="color:#fff">hacker ético</b> do Bolt.<br><br>
-As aulas começam a sair em <b style="color:#fff">janeiro</b>. Quando a primeira estiver no ar, eu te mando aqui neste email o link para acessar a plataforma e assistir.</td></tr>
-<tr><td style="padding-top:26px"><a href="https://www.youtube.com/@boltjz" style="display:inline-block;background:#ffd13d;color:#0a011a;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:12px">Enquanto isso, vê o canal →</a></td></tr>
+<tr><td style="padding-top:24px;font-size:26px;font-weight:800;line-height:1.15">{oi}<br>Sua inscrição está <span style="color:#ffd13d">confirmada</span>.</td></tr>
+<tr><td style="padding-top:18px;font-size:16px;line-height:1.6;color:#cfc6e6">Você está na lista do curso gratuito de <b style="color:#fff">hacker ético</b> do Bolt.<br><br>
+As aulas começam a sair em <b style="color:#fff">janeiro</b>. Quando a primeira estiver no ar, você vai receber neste email o link para acessar a plataforma e assistir às aulas.</td></tr>
+<tr><td style="padding-top:26px"><a href="https://www.youtube.com/@boltjz" style="display:inline-block;background:#ffd13d;color:#0a011a;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:12px">Enquanto isso, veja o canal →</a></td></tr>
 <tr><td style="padding-top:28px;font-size:16px;color:#cfc6e6">Valeu,<br><b style="color:#fff">Bolt ⚡</b></td></tr>
 </table>
-<p style="max-width:520px;font-size:12px;color:#8a80a6;line-height:1.5;margin:16px auto 0">Você recebeu este email porque se inscreveu em boltjz.dev/hack. Se não foi você, é só ignorar.</p>
+<p style="max-width:520px;font-size:12px;color:#8a80a6;line-height:1.5;margin:16px auto 0">Você recebeu este email porque se inscreveu em boltjz.dev/hack. Se não foi você, basta ignorar esta mensagem.</p>
 </td></tr></table></body></html>"""
 
     SES.send_email(
