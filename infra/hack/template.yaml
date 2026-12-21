@@ -17,6 +17,10 @@ Parameters:
   AllowedOrigin:
     Type: String
     Default: https://boltjz.dev
+  LegacyListTable:
+    Type: String
+    Default: email-list
+    Description: Tabela antiga de emails (chave "email"), também limpa no cancelamento
 
 Resources:
   # ---------- dados ----------
@@ -146,6 +150,86 @@ Resources:
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*/inscrever
 
+  # ---------- cancelar inscricao ----------
+  UnsubscribeSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: boltjz-hack/cancelar-chave
+      Description: Chave HMAC que assina os links de cancelar inscricao
+      GenerateSecretString:
+        PasswordLength: 48
+        ExcludePunctuation: true
+
+  UnsubscribeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: cancelar
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:DeleteItem
+                Resource:
+                  - !GetAtt SubscribersTable.Arn
+                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${LegacyListTable}
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref UnsubscribeSecret
+
+  UnsubscribeFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: boltjz-hack-cancelar
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: src/unsubscribe
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt UnsubscribeRole.Arn
+      Environment:
+        Variables:
+          TABLES: !Sub ${SubscribersTable},${LegacyListTable}
+          SECRET_ID: !Ref UnsubscribeSecret
+
+  UnsubscribeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/boltjz-hack-cancelar
+      RetentionInDays: 30
+
+  UnsubscribeIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt UnsubscribeFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  UnsubscribeRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: POST /cancelar
+      Target: !Sub integrations/${UnsubscribeIntegration}
+
+  UnsubscribeInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref UnsubscribeFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*/cancelar
+
   # ---------- recebimento: noreply@ -> email pessoal ----------
   MailBucket:
     Type: AWS::S3::Bucket
@@ -266,6 +350,10 @@ Outputs:
     Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/inscrever
   TableName:
     Value: !Ref SubscribersTable
+  UnsubscribeUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/cancelar
+  UnsubscribeSecretId:
+    Value: !Ref UnsubscribeSecret
   ReceiptRuleSetName:
     Value: !Ref ReceiptRuleSet
   Dkim1Name:

@@ -6,23 +6,12 @@ cd "$(dirname "$0")"
 export AWS_DEFAULT_REGION=us-east-1
 
 PASTA="$1"; PARA="$2"; ASSUNTO="${3:-Teste}"
-CANCELAR="mailto:noreply@boltjz.dev?subject=cancelar"
+saida() { aws cloudformation describe-stacks --stack-name boltjz-hack \
+  --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+URL_CANCELAR=$(saida UnsubscribeUrl)
+CHAVE=$(aws secretsmanager get-secret-value --secret-id "$(saida UnsubscribeSecretId)" --query SecretString --output text)
 
-python3 - "$PASTA" "$PARA" "$ASSUNTO" "$CANCELAR" > .envio.json <<'PY'
-import json, sys
-pasta, para, assunto, cancelar = sys.argv[1:]
-html = open(f"{pasta}/email.html", encoding="utf-8").read().replace("{{CANCELAR}}", cancelar)
-txt = open(f"{pasta}/email.txt", encoding="utf-8").read().replace("{{CANCELAR}}", cancelar)
-print(json.dumps({
-  "FromEmailAddress": "Bolt <noreply@boltjz.dev>",
-  "Destination": {"ToAddresses": [para]},
-  "Content": {"Simple": {
-    "Subject": {"Data": assunto, "Charset": "UTF-8"},
-    "Body": {"Html": {"Data": html, "Charset": "UTF-8"}, "Text": {"Data": txt, "Charset": "UTF-8"}},
-  }},
-}, ensure_ascii=False))
-PY
-
+python3 montar_email.py "$PASTA" "$PARA" "$ASSUNTO" "$CHAVE" "$URL_CANCELAR" > .envio.json
 aws sesv2 send-email --cli-input-json file://.envio.json --query MessageId --output text
 rm -f .envio.json
 echo "Enviado para $PARA"

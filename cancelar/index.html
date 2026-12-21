@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancelar inscrição | Bolt</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a011a">
+<link rel="icon" href="../favicon.png" type="image/png">
+<style>
+@font-face{font-family:Cubano;src:url(../cubano.ttf) format("truetype");font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:grid;place-items:center;background:#0a011a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:24px}
+.card{width:min(480px,100%);background:#170f26;border:1px solid #ffffff1a;border-radius:20px;padding:32px;text-align:center}
+.logo{font-family:Cubano,Impact,sans-serif;font-size:22px;text-transform:uppercase;margin-bottom:22px}
+.logo span{color:#ffd13d}
+h1{font-family:Cubano,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:30px;line-height:1;margin-bottom:12px}
+p{color:#cfc6e6;font-size:16px;line-height:1.55}
+.email{color:#fff;font-weight:700;word-break:break-all}
+button{margin-top:24px;width:100%;border:0;cursor:pointer;background:#ffd13d;color:#0a011a;font-family:Cubano,Impact,sans-serif;text-transform:uppercase;font-size:20px;padding:16px;border-radius:12px;box-shadow:0 5px 0 #a87f0a}
+button[disabled]{opacity:.7;cursor:wait}
+a{color:#fff}
+.erro{color:#ff8a8a;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">Bolt<span>⚡</span></div>
+  <div id="confirmar" hidden>
+    <h1>Cancelar inscrição?</h1>
+    <p>O email <span class="email" id="email"></span> vai deixar de receber as mensagens do Bolt.</p>
+    <button id="botao">Cancelar inscrição</button>
+    <p class="erro" id="erro" role="alert"></p>
+  </div>
+  <div id="feito" hidden tabindex="-1">
+    <h1>Pronto.</h1>
+    <p>Seu email foi removido das listas e você não vai mais receber nossas mensagens. Se mudar de ideia, o canal continua em <a href="https://www.youtube.com/@boltjz">youtube.com/@boltjz</a>.</p>
+  </div>
+  <div id="invalido" hidden>
+    <h1>Link incompleto</h1>
+    <p>Use o link "Cancelar inscrição" que está no final do email. Se não funcionar, responda qualquer email nosso pedindo o cancelamento.</p>
+  </div>
+</main>
+<script>
+(() => {
+  const API = 'https://srkcia818b.execute-api.us-east-1.amazonaws.com/cancelar';
+  const q = new URLSearchParams(location.search), e = q.get('e'), t = q.get('t');
+  const mostrar = id => ['confirmar', 'feito', 'invalido'].forEach(x => document.getElementById(x).hidden = x !== id);
+  let email = '';
+  try { email = decodeURIComponent(escape(atob(e.replace(/-/g, '+').replace(/_/g, '/')))); } catch (_) {}
+  if (!e || !t || !email.includes('@')) return mostrar('invalido');
+  document.getElementById('email').textContent = email;
+  mostrar('confirmar');
+  const botao = document.getElementById('botao'), erro = document.getElementById('erro');
+  botao.addEventListener('click', async () => {
+    botao.disabled = true; erro.textContent = '';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ e, t }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.erro);
+      mostrar('feito'); document.getElementById('feito').focus();
+    } catch (err) {
+      erro.textContent = err.message || 'Não foi possível cancelar agora. Tente de novo em instantes.';
+      botao.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
