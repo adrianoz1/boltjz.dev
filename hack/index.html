@@ -205,7 +205,7 @@ footer a{color:#fff}
     const email = form.email.value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { erro.textContent = 'Confere o email, parece que tem algo errado.'; form.email.focus(); return; }
     botao.disabled = true;
-    const corpo = { nome: form.nome.value.trim(), email, site: form.site.value, origem: location.href.split('#')[0] };
+    const corpo = { nome: form.nome.value.trim(), email, site: form.site.value, origem: location.href.split('#')[0], ref: document.referrer };
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(k => { if (params.get(k)) corpo[k] = params.get(k); });
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });

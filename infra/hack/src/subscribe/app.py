@@ -21,6 +21,30 @@ SES = boto3.client("sesv2")
 FROM = os.environ.get("FROM_ADDRESS", "Bolt <noreply@boltjz.dev>")
 LISTA = os.environ.get("LIST_NAME", "hack")
 
+FONTES = [  # domínio de onde a pessoa veio -> nome da fonte
+    ("youtube", "youtube"), ("youtu.be", "youtube"), ("instagram", "instagram"),
+    ("tiktok", "tiktok"), ("whatsapp", "whatsapp"), ("wa.me", "whatsapp"),
+    ("t.co", "x"), ("twitter", "x"), ("x.com", "x"), ("linkedin", "linkedin"),
+    ("facebook", "facebook"), ("fb.me", "facebook"), ("google", "google"),
+    ("bing", "bing"), ("duckduckgo", "duckduckgo"), ("discord", "discord"),
+    ("telegram", "telegram"), ("t.me", "telegram"), ("boltjz.dev", "site boltjz.dev"),
+]
+
+
+def descobrir_fonte(utm_source, referencia):
+    if utm_source:
+        return utm_source.strip().lower()[:50]
+    host = re.sub(r"^https?://", "", referencia or "").split("/")[0].lower()
+    if not host:
+        return "direto"
+    for trecho, nome in FONTES:
+        # domínios curtos (t.co, x.com, wa.me...) só valem como domínio inteiro
+        curto = "." in trecho and len(trecho) <= 8
+        if (host == trecho or host.endswith("." + trecho)) if curto else trecho in host:
+            return nome
+    return host[:60]
+
+
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 
 
@@ -75,6 +99,10 @@ def handler(event, context):
         "ipHash": hashlib.sha256(ip.encode()).hexdigest()[:16] if ip else "",
         "confirmacaoEnviada": False,
     }
+    referencia = str(dados.get("ref", ""))[:300]
+    item["fonte"] = descobrir_fonte(utm.get("utm_source"), referencia)
+    if referencia:
+        item["referencia"] = referencia
     if nome:
         item["nome"] = nome
     if utm:
