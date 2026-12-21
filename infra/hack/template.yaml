@@ -1,0 +1,282 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  boltjz.dev/hack - lista de interesse do curso de hacker etico.
+  DynamoDB + Lambda de inscricao (API HTTP) + email de confirmacao pelo SES
+  + recebimento de noreply@boltjz.dev redirecionado para o email pessoal.
+
+Parameters:
+  Domain:
+    Type: String
+    Default: boltjz.dev
+  FromAddress:
+    Type: String
+    Default: noreply@boltjz.dev
+  ForwardTo:
+    Type: String
+    Default: contato@a2dev.com.br
+  AllowedOrigin:
+    Type: String
+    Default: https://boltjz.dev
+
+Resources:
+  # ---------- dados ----------
+  SubscribersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: boltjz-hack-inscritos
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: email
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # ---------- SES: dominio que envia ----------
+  DomainIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref Domain
+      DkimSigningAttributes:
+        NextSigningKeyLength: RSA_2048_BIT
+      MailFromAttributes:
+        MailFromDomain: !Sub mail.${Domain}
+        BehaviorOnMxFailure: USE_DEFAULT_VALUE
+
+  # no sandbox do SES o destino tambem precisa estar verificado
+  ForwardToIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref ForwardTo
+
+  # ---------- inscricao ----------
+  SubscribeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: inscricao
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt SubscribersTable.Arn
+              - Effect: Allow
+                Action: [ses:SendEmail]
+                Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+
+  SubscribeFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: boltjz-hack-inscrever
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: src/subscribe
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt SubscribeRole.Arn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref SubscribersTable
+          FROM_ADDRESS: !Sub Bolt <${FromAddress}>
+          LIST_NAME: hack
+
+  SubscribeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/boltjz-hack-inscrever
+      RetentionInDays: 30
+
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: boltjz-hack
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 86400
+
+  HttpIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt SubscribeFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  HttpRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: POST /inscrever
+      Target: !Sub integrations/${HttpIntegration}
+
+  HttpStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 20
+
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SubscribeFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*/inscrever
+
+  # ---------- recebimento: noreply@ -> email pessoal ----------
+  MailBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub boltjz-hack-mail-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: apaga-depois-de-30-dias
+            Status: Enabled
+            ExpirationInDays: 30
+
+  MailBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MailBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SESPuts
+            Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub ${MailBucket.Arn}/inbound/*
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  ForwarderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: redirecionar
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${MailBucket.Arn}/inbound/*
+              - Effect: Allow
+                Action: [ses:SendEmail, ses:SendRawEmail]
+                Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+
+  ForwarderFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: boltjz-hack-redirecionar-email
+      Runtime: python3.12
+      Architectures: [arm64]
+      Handler: app.handler
+      Code: src/forwarder
+      MemorySize: 256
+      Timeout: 30
+      Role: !GetAtt ForwarderRole.Arn
+      Environment:
+        Variables:
+          MAIL_BUCKET: !Ref MailBucket
+          MAIL_PREFIX: inbound/
+          FORWARD_TO: !Ref ForwardTo
+          FROM_ADDRESS: !Ref FromAddress
+
+  ForwarderLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/boltjz-hack-redirecionar-email
+      RetentionInDays: 30
+
+  ForwarderPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ForwarderFunction
+      Action: lambda:InvokeFunction
+      Principal: ses.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+
+  ReceiptRuleSet:
+    Type: AWS::SES::ReceiptRuleSet
+    Properties:
+      RuleSetName: boltjz-dev
+
+  ForwardRule:
+    Type: AWS::SES::ReceiptRule
+    DependsOn: [MailBucketPolicy, ForwarderPermission]
+    Properties:
+      RuleSetName: !Ref ReceiptRuleSet
+      Rule:
+        Name: noreply-para-pessoal
+        Enabled: true
+        ScanEnabled: true
+        TlsPolicy: Optional
+        Recipients: [!Ref FromAddress]
+        Actions:
+          - S3Action:
+              BucketName: !Ref MailBucket
+              ObjectKeyPrefix: inbound/
+          - LambdaAction:
+              FunctionArn: !GetAtt ForwarderFunction.Arn
+              InvocationType: Event
+
+Outputs:
+  ApiUrl:
+    Description: Endereco que a pagina chama
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/inscrever
+  TableName:
+    Value: !Ref SubscribersTable
+  ReceiptRuleSetName:
+    Value: !Ref ReceiptRuleSet
+  Dkim1Name:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenName1
+  Dkim1Value:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenValue1
+  Dkim2Name:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenName2
+  Dkim2Value:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenValue2
+  Dkim3Name:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenName3
+  Dkim3Value:
+    Value: !GetAtt DomainIdentity.DkimDNSTokenValue3
