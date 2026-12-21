@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacker ético do zero · curso gratuito ⚡ | Bolt</title>
+<meta name="description" content="Curso gratuito e introdutório de hacker ético do Bolt. Entenda como a rede funciona, o que VPN e proxy escondem de verdade e como uma investigação chega até o golpista. Aulas a partir de janeiro.">
+<link rel="canonical" href="https://boltjz.dev/hack/">
+<meta name="theme-color" content="#0a011a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://boltjz.dev/hack/">
+<meta property="og:title" content="Hacker ético do zero · curso gratuito do Bolt ⚡">
+<meta property="og:description" content="A ferramenta esconde o teu IP. Ela não esconde a tua vida. Aprende como a rede funciona e fica do lado que investiga.">
+<meta property="og:image" content="https://boltjz.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../cubano.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Cubano;src:url(../cubano.ttf) format("truetype");font-display:swap}
+:root{
+  --bg:#0a011a;--bg2:#140a28;--card:#1d1236;--linha:#ffffff1a;
+  --amarelo:#ffd13d;--amarelo-escuro:#a87f0a;--verde:#3dff8b;--suave:#cfc6e6;
+  --titulo:Cubano,Impact,sans-serif;
+  --corpo:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font-family:var(--corpo);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{width:min(1040px,100% - 40px);margin:0 auto}
+section{padding:clamp(56px,9vw,96px) 0}
+h1,h2,h3,.tag,.btn,.num{font-family:var(--titulo);font-weight:400;text-transform:uppercase}
+h2{font-size:clamp(34px,6vw,56px);line-height:.95;text-align:center;margin-bottom:clamp(28px,5vw,44px);text-shadow:0 4px 0 #000}
+h2 em,h1 em{font-style:normal;color:var(--amarelo)}
+
+.topo{padding:20px 0}
+.topo .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--titulo);font-size:24px;text-decoration:none;text-transform:uppercase}
+.logo span{color:var(--amarelo)}
+.topo a.yt{color:var(--suave);font-size:15px;text-decoration:none}
+.topo a.yt:hover{color:#fff}
+
+/* hero com "terminal" de fundo */
+.hero{position:relative;overflow:hidden;padding-top:clamp(28px,6vw,64px);text-align:center}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(60% 55% at 50% 0%,#2b1a52 0%,transparent 70%),
+  repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px);pointer-events:none}
+.hero .wrap{position:relative}
+.tag{display:inline-block;background:#ffd13d1f;color:var(--amarelo);border:1px solid #ffd13d55;font-size:15px;letter-spacing:.06em;padding:8px 16px;border-radius:99px;margin-bottom:22px}
+.hero h1{font-size:clamp(46px,10vw,108px);line-height:.9;text-shadow:0 5px 0 #000;max-width:900px;margin:0 auto}
+.prompt{font-family:var(--mono);font-size:clamp(14px,2vw,17px);color:var(--verde);margin:22px auto 0;min-height:1.6em}
+.prompt::after{content:"▋";animation:pisca 1s steps(1) infinite;margin-left:2px}
+@keyframes pisca{50%{opacity:0}}
+.hero p.sub{color:var(--suave);font-size:clamp(18px,2.3vw,21px);max-width:640px;margin:18px auto 30px}
+
+/* formulário */
+.form{width:min(560px,100%);margin:0 auto;background:var(--card);border:1px solid var(--linha);border-radius:22px;padding:clamp(20px,4vw,28px);text-align:left;box-shadow:0 24px 60px #0009}
+.form label{display:block;font-size:14px;font-weight:700;color:var(--suave);margin:0 0 6px}
+.form input{width:100%;font:inherit;font-size:17px;color:#fff;background:var(--bg);border:1px solid #ffffff2e;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.form input::placeholder{color:#8a80a6}
+.form input:focus{border-color:var(--amarelo);outline:none;box-shadow:0 0 0 3px #ffd13d33}
+.isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:12px;border:0;cursor:pointer;background:var(--amarelo);color:var(--bg);font-size:clamp(19px,4.5vw,24px);padding:18px 24px;border-radius:14px;box-shadow:0 6px 0 var(--amarelo-escuro),0 14px 32px #0008;transition:transform .12s;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px)}
+.btn[disabled]{opacity:.7;cursor:wait;transform:none}
+.btn svg{width:.9em;height:.9em}
+.letra{font-size:13px;color:#8a80a6;margin-top:14px;text-align:center}
+.erro{color:#ff8a8a;font-size:15px;margin:-4px 0 12px;min-height:0}
+.ok{text-align:center;padding:12px 4px}
+.ok .check{width:64px;height:64px;border-radius:50%;background:var(--amarelo);color:var(--bg);display:grid;place-items:center;margin:0 auto 16px;font-size:34px;font-family:var(--titulo)}
+.ok h3{font-size:30px;line-height:1;margin-bottom:10px}
+.ok p{color:var(--suave);font-size:16px}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin-top:26px;color:var(--suave);font-size:15px}
+.selos b{color:#fff}
+
+.faixa{background:var(--bg2)}
+.frase{text-align:center;font-family:var(--titulo);text-transform:uppercase;font-size:clamp(28px,5.5vw,52px);line-height:1;max-width:900px;margin:0 auto;text-shadow:0 4px 0 #000}
+.frase em{font-style:normal;color:var(--amarelo)}
+
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:24px}
+.card .num{display:inline-block;font-size:14px;color:var(--bg);background:var(--amarelo);border-radius:8px;padding:4px 9px;margin-bottom:14px}
+.card h3{font-size:22px;line-height:1.05;margin-bottom:8px}
+.card p{color:var(--suave);font-size:16px}
+
+.passos{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:p}
+.passo{border-top:3px solid var(--amarelo);padding-top:16px}
+.passo h3{font-size:24px;margin-bottom:6px}
+.passo h3::before{counter-increment:p;content:counter(p) ". ";color:var(--amarelo)}
+.passo p{color:var(--suave);font-size:16px}
+
+.etica{max-width:720px;margin:36px auto 0;text-align:center;color:var(--suave);font-size:16px;border:1px dashed #ffd13d66;border-radius:14px;padding:16px 20px}
+.etica b{color:#fff}
+
+.final{text-align:center}
+.final .btn{display:inline-flex;width:auto;padding:18px 34px}
+footer{padding:36px 0 48px;text-align:center;color:var(--suave);font-size:14px;border-top:1px solid var(--linha)}
+footer a{color:#fff}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.prompt::after{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="../">Bolt<span>⚡</span></a>
+    <a class="yt" href="https://www.youtube.com/@boltjz">YouTube</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <span class="tag">Curso gratuito · aulas a partir de janeiro</span>
+    <h1>Hacker ético <em>do zero</em></h1>
+    <p class="prompt" id="prompt" aria-hidden="true">$ whoami</p>
+    <p class="sub">Um curso introdutório e de graça onde eu documento meus estudos de segurança: como a rede funciona de verdade, o que VPN e proxy escondem (e o que não escondem) e como quem investiga chega até o golpista.</p>
+
+    <form class="form" id="form" novalidate>
+      <div id="campos">
+        <label for="nome">Seu nome</label>
+        <input id="nome" name="nome" type="text" autocomplete="given-name" placeholder="Como posso te chamar?" maxlength="80">
+        <label for="email">Seu melhor email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" required maxlength="254">
+        <div class="isca" aria-hidden="true"><label for="site">Não preencha</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="erro" id="erro" role="alert"></p>
+        <button class="btn" type="submit" id="enviar">Quero participar de graça
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="letra">Grátis. Só uso teu email pra avisar quando as aulas saírem. Nada de spam.</p>
+      </div>
+      <div class="ok" id="ok" hidden tabindex="-1">
+        <div class="check" aria-hidden="true">✓</div>
+        <h3>Tá dentro!</h3>
+        <p>Te mandei um email confirmando. Quando as aulas começarem, o link da plataforma chega por lá. Se não achar, olha no spam e na aba Promoções.</p>
+      </div>
+    </form>
+
+    <div class="selos">
+      <span><b>100%</b> gratuito</span>
+      <span>Aulas a partir de <b>janeiro</b></span>
+      <span>Link direto <b>no teu email</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="faixa">
+  <div class="wrap">
+    <p class="frase">A ferramenta esconde o teu IP.<br><em>Ela não esconde a tua vida.</em></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>O que você vai <em>aprender</em></h2>
+    <div class="grade">
+      <article class="card"><span class="num">01</span><h3>Como a internet funciona de verdade</h3><p>IP, roteador, provedor e o caminho que cada pacote faz do teu computador até o site.</p></article>
+      <article class="card"><span class="num">02</span><h3>VPN, proxy e máquina virtual</h3><p>O que cada uma esconde, o que continua aparecendo e por que nenhuma te deixa invisível.</p></article>
+      <article class="card"><span class="num">03</span><h3>Como uma investigação te acha</h3><p>Logs, rastro do dinheiro e perícia no celular: o caminho do golpe até a porta de casa.</p></article>
+      <article class="card"><span class="num">04</span><h3>Os golpes mais comuns</h3><p>Sites falsos, phishing e golpe do PIX: como funcionam por dentro e como se proteger.</p></article>
+      <article class="card"><span class="num">05</span><h3>Laboratório para praticar</h3><p>Montar um ambiente seguro e legal para testar o que você aprendeu sem atacar ninguém.</p></article>
+      <article class="card"><span class="num">06</span><h3>Carreira em cibersegurança</h3><p>Por onde começar se você quer trabalhar do lado que investiga. Paga bem e você dorme de noite.</p></article>
+    </div>
+    <p class="etica"><b>Hacking ético:</b> tudo aqui é para entender, proteger e investigar. Nunca para invadir ou prejudicar ninguém.</p>
+  </div>
+</section>
+
+<section class="faixa">
+  <div class="wrap">
+    <h2>Como <em>funciona</em></h2>
+    <div class="passos">
+      <div class="passo"><h3>Se inscreve</h3><p>Coloca teu email aqui na página. Leva 10 segundos.</p></div>
+      <div class="passo"><h3>Confirmação</h3><p>Você recebe na hora um email confirmando que está na lista.</p></div>
+      <div class="passo"><h3>Aulas em janeiro</h3><p>Quando as aulas começarem, o link da plataforma chega no teu email.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Bora <em>aprender junto?</em></h2>
+    <a class="btn" href="#form">Quero participar de graça
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Feito pelo <a href="../">Bolt ⚡</a> · <a href="https://www.youtube.com/@boltjz">YouTube</a></div>
+</footer>
+
+<script>
+(() => {
+  const API = 'https://srkcia818b.execute-api.us-east-1.amazonaws.com/inscrever';
+  const form = document.getElementById('form'), erro = document.getElementById('erro'), botao = document.getElementById('enviar');
+  const params = new URLSearchParams(location.search);
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    erro.textContent = '';
+    const email = form.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { erro.textContent = 'Confere o email, parece que tem algo errado.'; form.email.focus(); return; }
+    botao.disabled = true;
+    const corpo = { nome: form.nome.value.trim(), email, site: form.site.value, origem: location.href.split('#')[0] };
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(k => { if (params.get(k)) corpo[k] = params.get(k); });
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.erro || 'Não deu pra inscrever agora. Tenta de novo em instantes.');
+      document.getElementById('campos').hidden = true;
+      const ok = document.getElementById('ok'); ok.hidden = false; ok.focus();
+    } catch (err) {
+      erro.textContent = err.message && !/fetch|network/i.test(err.message) ? err.message : 'Não deu pra inscrever agora. Tenta de novo em instantes.';
+      botao.disabled = false;
+    }
+  });
+
+  // terminal digitando
+  const linhas = ['$ whoami', '> alguém que quer entender como a rede funciona', '$ ./aprender --lado=certo'];
+  const el = document.getElementById('prompt');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = linhas[2]; return; }
+  let i = 0, c = 0;
+  (function digita() {
+    el.textContent = linhas[i].slice(0, ++c);
+    if (c < linhas[i].length) return setTimeout(digita, 45);
+    setTimeout(() => { i = (i + 1) % linhas.length; c = 0; digita(); }, 1800);
+  })();
+})();
+</script>
+</body>
+</html>
