@@ -1,8 +1,13 @@
-"""Inscrição na lista do curso (boltjz.dev/hack).
+"""Inscrição nas listas do Bolt (boltjz.dev/hack, boltjz.dev/recomecar).
 
-Recebe {nome, email} pela Function URL, grava no DynamoDB (um registro por email)
+Recebe {nome, email, lista} pela API, grava no DynamoDB (um registro por email)
 e manda o email de confirmação pelo SES a partir de noreply@boltjz.dev.
+
+Proteções: só aceita o site boltjz.dev, corpo pequeno, campo-isca, limite de
+inscrições por IP por hora e teto diário de emails de confirmação.
 """
+import hmac
+import html as html_lib
 import json
 import os
 import re
@@ -21,6 +26,45 @@ SES = boto3.client("sesv2")
 FROM = os.environ.get("FROM_ADDRESS", "Bolt <noreply@boltjz.dev>")
 # lista -> tabela, ex.: {"hack": "boltjz-hack-inscritos", "recomecar": "boltjz-recomecar-inscritos"}
 LISTAS = json.loads(os.environ.get("LISTS") or json.dumps({"hack": os.environ.get("TABLE_NAME", "")}))
+ORIGENS = {o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "https://boltjz.dev").split(",") if o.strip()}
+LIMITES = os.environ.get("LIMITS_TABLE")
+POR_IP_HORA = int(os.environ.get("MAX_PER_IP_HOUR", "10"))
+CONFIRMACOES_DIA = int(os.environ.get("MAX_CONFIRMATIONS_DAY", "300"))
+MAX_CORPO = 4096
+_CHAVE = None
+
+
+def chave():
+    global _CHAVE
+    if _CHAVE is None and os.environ.get("SECRET_ID"):
+        sm = boto3.client("secretsmanager")
+        _CHAVE = sm.get_secret_value(SecretId=os.environ["SECRET_ID"])["SecretString"].encode()
+    return _CHAVE or b"sem-chave"
+
+
+def hash_privado(valor, tipo):
+    """HMAC com chave secreta: não dá para voltar ao IP/email testando todos os valores."""
+    return hmac.new(chave(), f"{tipo}:{valor}".encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def contar(chave_limite, segundos):
+    """Soma 1 no contador e devolve o total da janela. Sem tabela de limites, não limita."""
+    if not LIMITES:
+        return 0
+    expira = int(datetime.now(timezone.utc).timestamp()) + segundos
+    r = DDB.Table(LIMITES).update_item(
+        Key={"k": chave_limite},
+        UpdateExpression="ADD n :um SET expira = if_not_exists(expira, :e)",
+        ExpressionAttributeValues={":um": 1, ":e": expira},
+        ReturnValues="UPDATED_NEW",
+    )
+    return int(r["Attributes"]["n"])
+
+
+def primeiro_nome(nome):
+    """Só usa o primeiro nome se for um nome de verdade (letras), nunca link ou HTML."""
+    p = (nome or "").split(" ")[0][:30]
+    return p if re.fullmatch(r"[^\W\d_]+(?:[-'][^\W\d_]+)*", p) else ""
 
 FONTES = [  # domínio de onde a pessoa veio -> nome da fonte
     ("youtube", "youtube"), ("youtu.be", "youtube"), ("instagram", "instagram"),
@@ -100,7 +144,20 @@ def handler(event, context):
     if metodo != "POST":
         return resposta(405, {"ok": False, "erro": "método não permitido"})
 
+    cabecalhos = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    if cabecalhos.get("origin", "") not in ORIGENS:
+        return resposta(403, {"ok": False, "erro": "Use o formulário em boltjz.dev."})
+    if len(event.get("body") or "") > MAX_CORPO:
+        return resposta(413, {"ok": False, "erro": "Dados grandes demais."})
+
+    ip = event.get("requestContext", {}).get("http", {}).get("sourceIp", "")
+    hora = datetime.now(timezone.utc).strftime("%Y%m%d%H")
+    if ip and contar(f"ip#{hash_privado(ip, 'ip')}#{hora}", 7200) > POR_IP_HORA:
+        return resposta(429, {"ok": False, "erro": "Muitas tentativas. Tente de novo mais tarde."})
+
     dados = ler_corpo(event)
+    if not isinstance(dados, dict):
+        return resposta(400, {"ok": False, "erro": "Dados inválidos."})
 
     # campo-isca: gente de verdade não preenche
     if dados.get("site"):
@@ -112,12 +169,11 @@ def handler(event, context):
     tabela = DDB.Table(LISTAS[lista])
 
     email = str(dados.get("email", "")).strip().lower()[:254]
-    nome = re.sub(r"\s+", " ", str(dados.get("nome", ""))).strip()[:80]
+    nome = re.sub(r"\s+", " ", re.sub(r"[<>]", "", str(dados.get("nome", "")))).strip()[:80]
     if not EMAIL_RE.match(email):
         return resposta(400, {"ok": False, "erro": "Esse email não parece válido."})
 
     utm = {k: str(dados.get(k, ""))[:100] for k in ("utm_source", "utm_medium", "utm_campaign") if dados.get(k)}
-    ip = event.get("requestContext", {}).get("http", {}).get("sourceIp", "")
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     item = {
@@ -125,8 +181,8 @@ def handler(event, context):
         "lista": lista,
         "criadoEm": agora,
         "origem": str(dados.get("origem", f"boltjz.dev/{lista}"))[:200],
-        # guarda só um hash do IP, para achar abuso sem guardar o dado pessoal
-        "ipHash": hashlib.sha256(ip.encode()).hexdigest()[:16] if ip else "",
+        # guarda só um hash do IP (com chave secreta), para achar abuso sem guardar o dado pessoal
+        "ipHash": hash_privado(ip, "ip") if ip else "",
         "confirmacaoEnviada": False,
     }
     referencia = str(dados.get("ref", ""))[:300]
@@ -142,10 +198,17 @@ def handler(event, context):
         tabela.put_item(Item=item, ConditionExpression="attribute_not_exists(email)")
     except ClientError as e:
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
-            # já inscrito: responde igual e não manda email de novo
-            return resposta(200, {"ok": True, "jaInscrito": True})
+            # já inscrito: responde igual (não revela quem está na lista) e não manda email de novo
+            return resposta(200, {"ok": True})
         log.exception("erro ao gravar")
         return resposta(500, {"ok": False, "erro": "Não foi possível fazer sua inscrição agora. Tente de novo em instantes."})
+
+    # teto diário de confirmações: protege a reputação do domínio contra robôs.
+    # Acima dele a inscrição vale, e o email sai depois com {"reenviar": true}.
+    dia = datetime.now(timezone.utc).strftime("%Y%m%d")
+    if contar(f"confirmacoes#{dia}", 172800) > CONFIRMACOES_DIA:
+        log.warning("teto diário de confirmações atingido; inscrição salva sem email")
+        return resposta(200, {"ok": True})
 
     try:
         enviar_confirmacao(lista, email, nome)
@@ -156,7 +219,7 @@ def handler(event, context):
         )
     except ClientError:
         # a inscrição vale mesmo se o email falhar (ex.: SES ainda em sandbox)
-        log.exception("falha ao enviar confirmação para %s", email)
+        log.exception("falha ao enviar confirmação (%s)", hash_privado(email, "email"))
 
     return resposta(200, {"ok": True})
 
@@ -185,11 +248,12 @@ CONTEUDO = {
 
 def enviar_confirmacao(lista, email, nome):
     c = CONTEUDO[lista]
-    primeiro = nome.split(" ")[0] if nome else ""
-    oi = f"Olá, {primeiro}!" if primeiro else "Olá!"
+    primeiro = primeiro_nome(nome)
+    oi_txt = f"Olá, {primeiro}!" if primeiro else "Olá!"
+    oi = html_lib.escape(oi_txt)
     rotulo, link = c["botao"]
     texto = (
-        f"{oi}\n\n"
+        f"{oi_txt}\n\n"
         f"Sua inscrição está confirmada: você está na lista de {c['o_que_txt']}.\n\n"
         f"{c['quando_txt']}\n\n"
         f"{rotulo.rstrip(' →')}: {link}\n\n"

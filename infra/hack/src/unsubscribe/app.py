@@ -54,6 +54,8 @@ def ler_parametros(event):
 
 
 def handler(event, context):
+    if len(event.get("body") or "") > 4096:
+        return resposta(413, {"ok": False, "erro": "Dados grandes demais."})
     p = ler_parametros(event)
     try:
         e = p.get("e", "")

@@ -42,6 +42,24 @@ Resources:
       SSESpecification:
         SSEEnabled: true
 
+  # contadores de limite (por IP, por dia, por hora); somem sozinhos pelo TTL
+  LimitsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: boltjz-limites
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: k
+          AttributeType: S
+      KeySchema:
+        - AttributeName: k
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expira
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
   RecomecarTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
@@ -102,10 +120,16 @@ Resources:
                   - !GetAtt SubscribersTable.Arn
                   - !GetAtt RecomecarTable.Arn
               - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !GetAtt LimitsTable.Arn
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref UnsubscribeSecret
+              - Effect: Allow
                 Action: [ses:SendEmail]
                 Resource:
-                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
-                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/*
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SendingConfigSet}
 
   SubscribeFunction:
     Type: AWS::Lambda::Function
@@ -115,6 +139,7 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/subscribe
+      ReservedConcurrentExecutions: 5
       MemorySize: 256
       Timeout: 10
       Role: !GetAtt SubscribeRole.Arn
@@ -122,6 +147,11 @@ Resources:
         Variables:
           LISTS: !Sub '{"hack": "${SubscribersTable}", "recomecar": "${RecomecarTable}"}'
           FROM_ADDRESS: !Sub Bolt <${FromAddress}>
+          ALLOWED_ORIGINS: !Ref AllowedOrigin
+          LIMITS_TABLE: !Ref LimitsTable
+          SECRET_ID: !Ref UnsubscribeSecret
+          MAX_PER_IP_HOUR: "10"
+          MAX_CONFIRMATIONS_DAY: "300"
 
   SubscribeLogs:
     Type: AWS::Logs::LogGroup
@@ -157,6 +187,7 @@ Resources:
 
   HttpStage:
     Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [HttpRoute, UnsubscribeRoute]
     Properties:
       ApiId: !Ref HttpApi
       StageName: $default
@@ -164,6 +195,19 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: 5
         ThrottlingBurstLimit: 20
+      RouteSettings:
+        POST /cancelar:
+          ThrottlingRateLimit: 2
+          ThrottlingBurstLimit: 5
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogs.Arn
+        Format: '{"hora":"$context.requestTime","ip":"$context.identity.sourceIp","rota":"$context.routeKey","status":"$context.status","ms":"$context.responseLatency","ua":"$context.identity.userAgent","erro":"$context.integrationErrorMessage"}'
+
+  ApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /boltjz/api-acesso
+      RetentionInDays: 30
 
   ApiInvokePermission:
     Type: AWS::Lambda::Permission
@@ -217,6 +261,7 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/unsubscribe
+      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 10
       Role: !GetAtt UnsubscribeRole.Arn
@@ -259,6 +304,8 @@ Resources:
     Type: AWS::SES::ConfigurationSet
     Properties:
       Name: boltjz-envios
+      ReputationOptions:
+        ReputationMetricsEnabled: true
 
   FeedbackTopic:
     Type: AWS::SNS::Topic
@@ -326,6 +373,7 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/bounces
+      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 120
       Role: !GetAtt BouncesRole.Arn
@@ -407,6 +455,14 @@ Resources:
             Condition:
               StringEquals:
                 aws:SourceAccount: !Ref AWS::AccountId
+          - Sid: SoHttps
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt MailBucket.Arn, !Sub "${MailBucket.Arn}/*"]
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
 
   ForwarderRole:
     Type: AWS::IAM::Role
@@ -428,10 +484,13 @@ Resources:
                 Action: s3:GetObject
                 Resource: !Sub ${MailBucket.Arn}/inbound/*
               - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !GetAtt LimitsTable.Arn
+              - Effect: Allow
                 Action: [ses:SendEmail, ses:SendRawEmail]
                 Resource:
-                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
-                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/*
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SendingConfigSet}
 
   ForwarderFunction:
     Type: AWS::Lambda::Function
@@ -441,6 +500,7 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/forwarder
+      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 30
       Role: !GetAtt ForwarderRole.Arn
@@ -450,6 +510,8 @@ Resources:
           MAIL_PREFIX: inbound/
           FORWARD_TO: !Ref ForwardTo
           FROM_ADDRESS: !Ref FromAddress
+          LIMITS_TABLE: !Ref LimitsTable
+          MAX_FORWARDS_HOUR: "60"
 
   ForwarderLogs:
     Type: AWS::Logs::LogGroup
@@ -488,6 +550,115 @@ Resources:
           - LambdaAction:
               FunctionArn: !GetAtt ForwarderFunction.Arn
               InvocationType: Event
+
+  # ---------- alertas por email ----------
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: boltjz-alertas
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref ForwardTo
+
+  AlarmApiTraffic:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-api-trafego-anormal
+      AlarmDescription: Mais de 1500 chamadas na API em 5 minutos (possivel ataque ou robo)
+      Namespace: AWS/ApiGateway
+      MetricName: Count
+      Dimensions:
+        - { Name: ApiId, Value: !Ref HttpApi }
+        - { Name: Stage, Value: $default }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1500
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  AlarmApi5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-api-erros
+      AlarmDescription: Mais de 20 erros 5xx na API em 5 minutos
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - { Name: ApiId, Value: !Ref HttpApi }
+        - { Name: Stage, Value: $default }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 20
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  AlarmSubscribeErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-inscricao-falhando
+      AlarmDescription: A Lambda de inscricao teve mais de 5 erros em 5 minutos
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref SubscribeFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  AlarmForwarderErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-redirecionamento-falhando
+      AlarmDescription: O redirecionamento de noreply@boltjz.dev falhou
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref ForwarderFunction }
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  AlarmBounceRate:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-ses-bounces-alto
+      AlarmDescription: Taxa de bounce do SES acima de 5% (a AWS revisa a conta perto de 10%)
+      Namespace: AWS/SES
+      MetricName: Reputation.BounceRate
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.05
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
+
+  AlarmComplaintRate:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: boltjz-ses-spam-alto
+      AlarmDescription: Taxa de reclamacao (spam) do SES acima de 0,1%
+      Namespace: AWS/SES
+      MetricName: Reputation.ComplaintRate
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.001
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertsTopic]
 
 Outputs:
   ApiUrl:
