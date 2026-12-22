@@ -16,10 +16,11 @@ from botocore.exceptions import ClientError
 log = logging.getLogger()
 log.setLevel(logging.INFO)
 
-TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+DDB = boto3.resource("dynamodb")
 SES = boto3.client("sesv2")
 FROM = os.environ.get("FROM_ADDRESS", "Bolt <noreply@boltjz.dev>")
-LISTA = os.environ.get("LIST_NAME", "hack")
+# lista -> tabela, ex.: {"hack": "boltjz-hack-inscritos", "recomecar": "boltjz-recomecar-inscritos"}
+LISTAS = json.loads(os.environ.get("LISTS") or json.dumps({"hack": os.environ.get("TABLE_NAME", "")}))
 
 FONTES = [  # domínio de onde a pessoa veio -> nome da fonte
     ("youtube", "youtube"), ("youtu.be", "youtube"), ("instagram", "instagram"),
@@ -81,6 +82,11 @@ def handler(event, context):
     if dados.get("site"):
         return resposta(200, {"ok": True})
 
+    lista = str(dados.get("lista", "hack")).strip().lower()
+    if lista not in LISTAS:
+        return resposta(400, {"ok": False, "erro": "Lista desconhecida."})
+    tabela = DDB.Table(LISTAS[lista])
+
     email = str(dados.get("email", "")).strip().lower()[:254]
     nome = re.sub(r"\s+", " ", str(dados.get("nome", ""))).strip()[:80]
     if not EMAIL_RE.match(email):
@@ -92,9 +98,9 @@ def handler(event, context):
 
     item = {
         "email": email,
-        "lista": LISTA,
+        "lista": lista,
         "criadoEm": agora,
-        "origem": str(dados.get("origem", "boltjz.dev/hack"))[:200],
+        "origem": str(dados.get("origem", f"boltjz.dev/{lista}"))[:200],
         # guarda só um hash do IP, para achar abuso sem guardar o dado pessoal
         "ipHash": hashlib.sha256(ip.encode()).hexdigest()[:16] if ip else "",
         "confirmacaoEnviada": False,
@@ -109,7 +115,7 @@ def handler(event, context):
         item["utm"] = utm
 
     try:
-        TABLE.put_item(Item=item, ConditionExpression="attribute_not_exists(email)")
+        tabela.put_item(Item=item, ConditionExpression="attribute_not_exists(email)")
     except ClientError as e:
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
             # já inscrito: responde igual e não manda email de novo
@@ -118,8 +124,8 @@ def handler(event, context):
         return resposta(500, {"ok": False, "erro": "Não foi possível fazer sua inscrição agora. Tente de novo em instantes."})
 
     try:
-        enviar_confirmacao(email, nome)
-        TABLE.update_item(
+        enviar_confirmacao(lista, email, nome)
+        tabela.update_item(
             Key={"email": email},
             UpdateExpression="SET confirmacaoEnviada = :t",
             ExpressionAttributeValues={":t": True},
@@ -131,42 +137,63 @@ def handler(event, context):
     return resposta(200, {"ok": True})
 
 
-def enviar_confirmacao(email, nome):
+CONTEUDO = {
+    "hack": {
+        "assunto": "Inscrição confirmada ⚡ curso de hacker ético",
+        "o_que": "o curso gratuito de <b style=\"color:#fff\">hacker ético</b> do Bolt",
+        "o_que_txt": "o curso gratuito de hacker ético do Bolt",
+        "quando": "As aulas começam a sair em <b style=\"color:#fff\">janeiro</b>. Quando a primeira estiver no ar, você vai receber neste email o link para acessar a plataforma e assistir às aulas.",
+        "quando_txt": "As aulas começam a sair em janeiro. Quando a primeira estiver no ar, você vai receber neste email o link para acessar a plataforma e assistir às aulas.",
+        "botao": ("Enquanto isso, veja o canal →", "https://www.youtube.com/@boltjz"),
+        "pagina": "boltjz.dev/hack",
+    },
+    "recomecar": {
+        "assunto": "Inscrição confirmada ⚡ A programação morreu",
+        "o_que": "a série <b style=\"color:#fff\">A programação morreu, bora recomeçar</b>, com os conhecimentos que todo dev precisa ter na era da IA",
+        "o_que_txt": "a série A programação morreu, bora recomeçar, com os conhecimentos que todo dev precisa ter na era da IA",
+        "quando": "As aulas novas começam a sair em <b style=\"color:#fff\">janeiro</b>, fora do YouTube e de graça. A cada aula nova, você recebe o link aqui neste email.",
+        "quando_txt": "As aulas novas começam a sair em janeiro, fora do YouTube e de graça. A cada aula nova, você recebe o link aqui neste email.",
+        "botao": ("Enquanto isso, veja os episódios →", "https://www.youtube.com/playlist?list=PLGlJtWpYYlOA"),
+        "pagina": "boltjz.dev/recomecar",
+    },
+}
+
+
+def enviar_confirmacao(lista, email, nome):
+    c = CONTEUDO[lista]
     primeiro = nome.split(" ")[0] if nome else ""
     oi = f"Olá, {primeiro}!" if primeiro else "Olá!"
+    rotulo, link = c["botao"]
     texto = (
         f"{oi}\n\n"
-        "Sua inscrição no curso gratuito de hacker ético do Bolt está confirmada.\n\n"
-        "As aulas começam a sair em janeiro. Quando a primeira estiver no ar, "
-        "você vai receber neste email o link para acessar a plataforma e assistir às aulas.\n\n"
-        "Até lá, fique de olho no canal: https://www.youtube.com/@boltjz\n\n"
+        f"Sua inscrição está confirmada: você está na lista de {c['o_que_txt']}.\n\n"
+        f"{c['quando_txt']}\n\n"
+        f"{rotulo.rstrip(' →')}: {link}\n\n"
         "Valeu,\nBolt ⚡\n\n"
-        "Você recebeu este email porque se inscreveu em boltjz.dev/hack. "
+        f"Você recebeu este email porque se inscreveu em {c['pagina']}. "
         "Se não foi você, basta ignorar esta mensagem."
     )
-    html = f"""<!doctype html><html lang="pt-BR"><body style="margin:0;background:#0a011a;padding:32px 16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#170f26;border-radius:18px;padding:32px;color:#ffffff">
-<tr><td style="font-size:22px;font-weight:800;letter-spacing:.02em">BOLT <span style="color:#ffd13d">⚡</span></td></tr>
-<tr><td style="padding-top:24px;font-size:26px;font-weight:800;line-height:1.15">{oi}<br>Sua inscrição está <span style="color:#ffd13d">confirmada</span>.</td></tr>
-<tr><td style="padding-top:18px;font-size:16px;line-height:1.6;color:#cfc6e6">Você está na lista do curso gratuito de <b style="color:#fff">hacker ético</b> do Bolt.<br><br>
-As aulas começam a sair em <b style="color:#fff">janeiro</b>. Quando a primeira estiver no ar, você vai receber neste email o link para acessar a plataforma e assistir às aulas.</td></tr>
-<tr><td style="padding-top:26px"><a href="https://www.youtube.com/@boltjz" style="display:inline-block;background:#ffd13d;color:#0a011a;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:12px">Enquanto isso, veja o canal →</a></td></tr>
-<tr><td style="padding-top:28px;font-size:16px;color:#cfc6e6">Valeu,<br><b style="color:#fff">Bolt ⚡</b></td></tr>
+    # fundos em linear-gradient e camadas gs/gd: mantêm o visual escuro no Gmail do iPhone
+    t = '<div class="gs"><div class="gd">{}</div></div>'.format
+    html = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+<style>u + .body .gs{{background:#000;mix-blend-mode:screen}} u + .body .gd{{background:#000;mix-blend-mode:difference}}</style></head>
+<body class="body" style="margin:0;background:#0a011a;background-image:linear-gradient(#0a011a,#0a011a);padding:32px 16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-image:linear-gradient(#0a011a,#0a011a)"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#170f26;background-image:linear-gradient(#170f26,#170f26);border-radius:18px;padding:32px;color:#ffffff">
+<tr><td style="font-size:22px;font-weight:800;letter-spacing:.02em;color:#fff">{t('BOLT <span style="color:#ffd13d">⚡</span>')}</td></tr>
+<tr><td style="padding-top:24px;font-size:26px;font-weight:800;line-height:1.15;color:#fff">{t(oi + '<br>Sua inscrição está <span style="color:#ffd13d">confirmada</span>.')}</td></tr>
+<tr><td style="padding-top:18px;font-size:16px;line-height:1.6;color:#cfc6e6">{t('Você está na lista de ' + c['o_que'] + '.<br><br>' + c['quando'])}</td></tr>
+<tr><td style="padding-top:26px"><a href="{link}" style="display:inline-block;background:#ffd13d;background-image:linear-gradient(#ffd13d,#ffd13d);color:#0a011a;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:12px">{rotulo}</a></td></tr>
+<tr><td style="padding-top:28px;font-size:16px;color:#cfc6e6">{t('Valeu,<br><b style="color:#fff">Bolt ⚡</b>')}</td></tr>
 </table>
-<p style="max-width:520px;font-size:12px;color:#8a80a6;line-height:1.5;margin:16px auto 0">Você recebeu este email porque se inscreveu em boltjz.dev/hack. Se não foi você, basta ignorar esta mensagem.</p>
+<p style="max-width:520px;font-size:12px;color:#8a80a6;line-height:1.5;margin:16px auto 0">{t('Você recebeu este email porque se inscreveu em ' + c['pagina'] + '. Se não foi você, basta ignorar esta mensagem.')}</p>
 </td></tr></table></body></html>"""
 
     SES.send_email(
         FromEmailAddress=FROM,
         Destination={"ToAddresses": [email]},
-        Content={
-            "Simple": {
-                "Subject": {"Data": "Inscrição confirmada ⚡ curso de hacker ético", "Charset": "UTF-8"},
-                "Body": {
-                    "Text": {"Data": texto, "Charset": "UTF-8"},
-                    "Html": {"Data": html, "Charset": "UTF-8"},
-                },
-            }
-        },
+        Content={"Simple": {
+            "Subject": {"Data": c["assunto"], "Charset": "UTF-8"},
+            "Body": {"Text": {"Data": texto, "Charset": "UTF-8"}, "Html": {"Data": html, "Charset": "UTF-8"}},
+        }},
     )

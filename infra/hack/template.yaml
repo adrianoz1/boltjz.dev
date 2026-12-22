@@ -42,6 +42,24 @@ Resources:
       SSESpecification:
         SSEEnabled: true
 
+  RecomecarTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: boltjz-recomecar-inscritos
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: email
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
   # ---------- SES: dominio que envia ----------
   DomainIdentity:
     Type: AWS::SES::EmailIdentity
@@ -80,7 +98,9 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: [dynamodb:PutItem, dynamodb:UpdateItem]
-                Resource: !GetAtt SubscribersTable.Arn
+                Resource:
+                  - !GetAtt SubscribersTable.Arn
+                  - !GetAtt RecomecarTable.Arn
               - Effect: Allow
                 Action: [ses:SendEmail]
                 Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
@@ -98,9 +118,8 @@ Resources:
       Role: !GetAtt SubscribeRole.Arn
       Environment:
         Variables:
-          TABLE_NAME: !Ref SubscribersTable
+          LISTS: !Sub '{"hack": "${SubscribersTable}", "recomecar": "${RecomecarTable}"}'
           FROM_ADDRESS: !Sub Bolt <${FromAddress}>
-          LIST_NAME: hack
 
   SubscribeLogs:
     Type: AWS::Logs::LogGroup
@@ -182,6 +201,7 @@ Resources:
                 Action: dynamodb:DeleteItem
                 Resource:
                   - !GetAtt SubscribersTable.Arn
+                  - !GetAtt RecomecarTable.Arn
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${LegacyListTable}
               - Effect: Allow
                 Action: secretsmanager:GetSecretValue
@@ -200,7 +220,7 @@ Resources:
       Role: !GetAtt UnsubscribeRole.Arn
       Environment:
         Variables:
-          TABLES: !Sub ${SubscribersTable},${LegacyListTable}
+          TABLES: !Sub ${SubscribersTable},${RecomecarTable},${LegacyListTable}
           SECRET_ID: !Ref UnsubscribeSecret
 
   UnsubscribeLogs:
@@ -290,6 +310,7 @@ Resources:
                 Action: [dynamodb:DeleteItem, dynamodb:Scan]
                 Resource:
                   - !GetAtt SubscribersTable.Arn
+                  - !GetAtt RecomecarTable.Arn
                   - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${LegacyListTable}
               - Effect: Allow
                 Action: ses:ListSuppressedDestinations
@@ -308,7 +329,7 @@ Resources:
       Role: !GetAtt BouncesRole.Arn
       Environment:
         Variables:
-          TABLES: !Sub ${SubscribersTable},${LegacyListTable}
+          TABLES: !Sub ${SubscribersTable},${RecomecarTable},${LegacyListTable}
 
   BouncesLogs:
     Type: AWS::Logs::LogGroup
