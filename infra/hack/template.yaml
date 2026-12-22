@@ -97,13 +97,15 @@ Resources:
             Version: "2012-10-17"
             Statement:
               - Effect: Allow
-                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Scan]
                 Resource:
                   - !GetAtt SubscribersTable.Arn
                   - !GetAtt RecomecarTable.Arn
               - Effect: Allow
                 Action: [ses:SendEmail]
-                Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                Resource:
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/*
 
   SubscribeFunction:
     Type: AWS::Lambda::Function
@@ -427,7 +429,9 @@ Resources:
                 Resource: !Sub ${MailBucket.Arn}/inbound/*
               - Effect: Allow
                 Action: [ses:SendEmail, ses:SendRawEmail]
-                Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                Resource:
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                  - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/*
 
   ForwarderFunction:
     Type: AWS::Lambda::Function

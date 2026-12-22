@@ -69,7 +69,31 @@ def ler_corpo(event):
         return {}
 
 
+def reenviar_pendentes():
+    """Manda a confirmação para quem ficou sem (chamada manual: {"reenviar": true})."""
+    total = 0
+    for lista, nome_tabela in LISTAS.items():
+        tabela, pagina = DDB.Table(nome_tabela), {}
+        while True:
+            r = tabela.scan(**pagina)
+            for item in r["Items"]:
+                if item.get("confirmacaoEnviada") is False:
+                    try:
+                        enviar_confirmacao(lista, item["email"], item.get("nome", ""))
+                        tabela.update_item(Key={"email": item["email"]}, UpdateExpression="SET confirmacaoEnviada = :t",
+                                           ExpressionAttributeValues={":t": True})
+                        total += 1
+                    except ClientError:
+                        log.exception("reenvio falhou")
+            if "LastEvaluatedKey" not in r:
+                break
+            pagina = {"ExclusiveStartKey": r["LastEvaluatedKey"]}
+    return {"reenviados": total}
+
+
 def handler(event, context):
+    if event.get("reenviar") is True:
+        return reenviar_pendentes()
     metodo = event.get("requestContext", {}).get("http", {}).get("method", "POST")
     if metodo == "OPTIONS":
         return resposta(204, {})
