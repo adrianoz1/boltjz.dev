@@ -194,13 +194,9 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: 5
         ThrottlingBurstLimit: 20
-      RouteSettings:
-        POST /cancelar:
-          ThrottlingRateLimit: 2
-          ThrottlingBurstLimit: 5
       AccessLogSettings:
         DestinationArn: !GetAtt ApiAccessLogs.Arn
-        Format: '{"hora":"$context.requestTime","ip":"$context.identity.sourceIp","rota":"$context.routeKey","status":"$context.status","ms":"$context.responseLatency","ua":"$context.identity.userAgent","erro":"$context.integrationErrorMessage"}'
+        Format: '{"id":"$context.requestId","hora":"$context.requestTime","ip":"$context.identity.sourceIp","rota":"$context.routeKey","status":"$context.status","ms":"$context.responseLatency","ua":"$context.identity.userAgent","erro":"$context.integrationErrorMessage"}'
 
   ApiAccessLogs:
     Type: AWS::Logs::LogGroup
