@@ -139,7 +139,6 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/subscribe
-      ReservedConcurrentExecutions: 5
       MemorySize: 256
       Timeout: 10
       Role: !GetAtt SubscribeRole.Arn
@@ -261,7 +260,6 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/unsubscribe
-      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 10
       Role: !GetAtt UnsubscribeRole.Arn
@@ -373,7 +371,6 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/bounces
-      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 120
       Role: !GetAtt BouncesRole.Arn
@@ -500,7 +497,6 @@ Resources:
       Architectures: [arm64]
       Handler: app.handler
       Code: src/forwarder
-      ReservedConcurrentExecutions: 2
       MemorySize: 256
       Timeout: 30
       Role: !GetAtt ForwarderRole.Arn
