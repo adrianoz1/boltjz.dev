@@ -19,6 +19,20 @@ export default function Painel() {
     <section className="wrap pagina">
       <h1>Olá, <em>{primeiro}</em> ⚡</h1>
 
+      <h2>Conteúdos</h2>
+      <div className="grade">
+        {me.gratuitos.map(g => (
+          <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">
+            {g.capa && <img src={g.capa} alt="" loading="lazy" />}
+            <div>
+              {g.status && <span className="selo selo-sec">{g.status}</span>}
+              <h3>{g.titulo}</h3>
+              <p>{g.descricao}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+
       <h2>Seus produtos</h2>
       <div className="grade">
         {me.produtos.map(p => (
@@ -34,20 +48,6 @@ export default function Painel() {
       {me.produtos.length === 0 && (
         <p className="vazio">Já comprou? Confira se entrou com o mesmo email da compra.</p>
       )}
-
-      <h2>Conteúdos</h2>
-      <div className="grade">
-        {me.gratuitos.map(g => (
-          <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">
-            {g.capa && <img src={g.capa} alt="" loading="lazy" />}
-            <div>
-              {g.status && <span className="selo selo-sec">{g.status}</span>}
-              <h3>{g.titulo}</h3>
-              <p>{g.descricao}</p>
-            </div>
-          </a>
-        ))}
-      </div>
     </section>
   )
 }
