@@ -19,7 +19,7 @@ export default function Painel() {
   return (
     <section className="wrap pagina">
       <h1>Olá, <em>{primeiro}</em> ⚡</h1>
-      <Link to="/raios" className="faixa-raios">
+      <Link to="/raios#niveis" className="faixa-raios">
         <Raios valor={me.perfil.raios} tamanho={22} />
         <span><b>{me.perfil.nivel.nome}</b> · {me.perfil.xp} XP</span>
         <span className="faixa-acao">Ver carteira e loja →</span>
@@ -63,9 +63,9 @@ function CardOferta({ oferta }: { oferta: Oferta }) {
   const href = fechada ? oferta.espera : oferta.url
   return (
     <a href={href} target="_blank" rel="noopener" className="card card-link card-oferta">
-      <span className={fechada ? 'selo selo-sec' : 'selo'}>{fechada ? 'Turma fechada' : 'Inscrições abertas'}</span>
+      <span className={fechada ? 'selo selo-sec' : 'selo'}>{fechada ? 'Inscrições encerradas' : 'Inscrições abertas'}</span>
       <h3>{oferta.titulo}</h3>
-      <p>{oferta.expirou ? 'Seu mês de mentoria terminou. Quer continuar? Garanta sua vaga na turma.' : oferta.descricao}</p>
+      <p>{oferta.expirou ? 'Seu mês de mentoria terminou. Quer continuar? Garanta sua vaga.' : oferta.descricao}</p>
       {!fechada && <Contador ate={oferta.fecha} rotulo="Fecha em" aoAcabar={() => setFechada(true)} />}
       <p className="acao">{fechada ? 'Entrar na lista de espera →' : 'Quero minha vaga →'}</p>
     </a>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { buscarRanking, type PosRanking } from '../api'
 import { FaceMoeda } from '../components/Moeda'
 
@@ -8,8 +9,8 @@ export default function RankingPagina() {
   useEffect(() => { buscarRanking().then(r => setLista(r.ranking)).catch(e => setErro(e.message)) }, [])
   return (
     <section className="wrap pagina">
-      <h1>Ranking <em>da turma</em></h1>
-      <p className="sub esquerda">Quem mais aprendeu e ajudou. O XP vem de concluir aulas, responder e ser útil para os outros.</p>
+      <h1>Ranking <em>do Bolt</em></h1>
+      <p className="sub esquerda">Quem mais aprendeu e ajudou. O XP vem de concluir aulas, responder e ser útil para os outros. <Link to="/raios#niveis">Ver os níveis</Link></p>
       {erro && <p className="erro">{erro}</p>}
       {!lista && !erro && <p className="carregando">Carregando…</p>}
       {lista && lista.length === 0 && <p className="vazio">Ninguém pontuou ainda. Conclua uma aula e apareça aqui!</p>}

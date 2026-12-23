@@ -17,7 +17,7 @@ export default function MentoriaPagina() {
         <h1>Mentoria <em>1:1</em></h1>
         <p className="erro">{erro.msg}</p>
         {erro.status === 403 && (
-          <p className="vazio">Quer entrar na mentoria? <a href="https://boltjz.dev/consultoria/?utm_source=app.boltjz.dev&utm_medium=mentoria&utm_campaign=turma-1">Conheça a mentoria</a>. Se já comprou, entre com o email da compra.</p>
+          <p className="vazio">Quer entrar na mentoria? <a href="https://boltjz.dev/consultoria/?utm_source=app.boltjz.dev&utm_medium=mentoria&utm_campaign=mentoria-1">Conheça a mentoria</a>. Se já comprou, entre com o email da compra.</p>
         )}
         <p><Link to="/painel">← Voltar</Link></p>
       </section>

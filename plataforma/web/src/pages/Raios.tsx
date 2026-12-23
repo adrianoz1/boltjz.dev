@@ -5,6 +5,39 @@ import {
 } from '../api'
 import Moeda, { FaceMoeda, Raios } from '../components/Moeda'
 
+const SOBRE: Record<string, string> = {
+  'Estagiário': 'Todo mundo começa aqui.',
+  'Júnior': 'Já concluiu aulas e começou a participar.',
+  'Pleno': 'Estuda com constância e ajuda os outros.',
+  'Sênior': 'Referência nas dúvidas: as respostas dele ajudam de verdade.',
+  'Staff': 'Pouca gente chega aqui. Puxa a comunidade junto.',
+  'Principal': 'O topo da carreira no Bolt.',
+}
+
+function Niveis({ niveis, xp }: { niveis: { xp: number; nome: string }[]; xp: number }) {
+  const atual = niveis.reduce((a, n, i) => (xp >= n.xp ? i : a), 0)
+  return (
+    <ol className="niveis">
+      {niveis.map((n, i) => {
+        const estado = i < atual ? 'feito' : i === atual ? 'atual' : 'futuro'
+        return (
+          <li key={n.nome} className={estado}>
+            <span className="niveis-marca" aria-hidden="true">{estado === 'feito' ? '✓' : i + 1}</span>
+            <div className="niveis-info">
+              <b>{n.nome}</b>
+              <small>{SOBRE[n.nome] || ''}</small>
+            </div>
+            <span className="niveis-xp">{n.xp === 0 ? 'início' : `${n.xp.toLocaleString('pt-BR')} XP`}</span>
+            <span className="niveis-estado">
+              {estado === 'feito' ? 'alcançado' : estado === 'atual' ? 'você está aqui' : `faltam ${(n.xp - xp).toLocaleString('pt-BR')} XP`}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 const data = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
 
 export default function RaiosPagina() {
@@ -23,6 +56,9 @@ export default function RaiosPagina() {
     buscarEconomia().then(setEco).catch(() => {})
   }
   useEffect(carregar, [])
+  useEffect(() => {
+    if (me && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [!!me])
 
   if (erro) return <section className="wrap pagina"><p className="erro">{erro}</p></section>
   if (!me) return <section className="wrap pagina"><p className="carregando">Carregando…</p></section>
@@ -54,16 +90,20 @@ export default function RaiosPagina() {
         <div>
           <span className="tag">$RAIO</span>
           <h1><Raios valor={p.raios} tamanho={40} /></h1>
-          <p className="carteira-nivel"><b>{p.nivel.nome}</b> · {p.xp.toLocaleString('pt-BR')} XP{p.sequencia > 1 ? ` · 🔥 ${p.sequencia} dias seguidos` : ''}</p>
+          <p className="carteira-nivel"><a href="#niveis"><b>{p.nivel.nome}</b></a> · {p.xp.toLocaleString('pt-BR')} XP{p.sequencia > 1 ? ` · 🔥 ${p.sequencia} dias seguidos` : ''}</p>
           <div className="barra" aria-label={prox ? `Faltam ${prox.xp - p.xp} XP para ${prox.nome}` : 'Nível máximo'}><span style={{ width: `${pct}%` }} /></div>
           <small className="dica">{prox ? `Faltam ${(prox.xp - p.xp).toLocaleString('pt-BR')} XP para ${prox.nome}` : 'Você chegou ao topo da carreira!'}</small>
         </div>
       </div>
 
+      <h2 id="niveis">Níveis</h2>
+      <p className="dica">Seu nível sobe com o XP, que você nunca perde gastando raios.</p>
+      <Niveis niveis={R.niveis} xp={p.xp} />
+
       <h2>Como ganhar</h2>
       <div className="grade regras">
         <div className="card"><h3>Conclua aulas</h3><p><FaceMoeda tamanho={14} /> +{R.aula.raios} e +{R.aula.xp} XP por aula assistida (80%). Terminou o curso: <FaceMoeda tamanho={14} /> +{R.curso.raios} e +{R.curso.xp} XP.</p></div>
-        <div className="card"><h3>Ajude a turma</h3><p>Quando quem perguntou marca sua resposta com "isso me ajudou": <FaceMoeda tamanho={14} /> +{R.ajudou.raios} e +{R.ajudou.xp} XP. Cada raio que você recebe: +{R.darRaio.autor} e +{R.darRaio.xp_autor} XP.</p></div>
+        <div className="card"><h3>Ajude quem está estudando</h3><p>Quando quem perguntou marca sua resposta com "isso me ajudou": <FaceMoeda tamanho={14} /> +{R.ajudou.raios} e +{R.ajudou.xp} XP. Cada raio que você recebe: +{R.darRaio.autor} e +{R.darRaio.xp_autor} XP.</p></div>
         <div className="card"><h3>Participe</h3><p>Comentar: +{R.comentar.xp} XP · responder alguém: +{R.responder.xp} XP (até {R.responder.limite_dia} por dia). {R.sequencia.dias} dias seguidos estudando: <FaceMoeda tamanho={14} /> +{R.sequencia.raios}.</p></div>
         <div className="card"><h3>Indique</h3><p><FaceMoeda tamanho={14} /> +{R.indicacao.raios} quando a pessoa indicada conclui a primeira aula (até {R.indicacao.limite_mes} por mês).</p></div>
       </div>
