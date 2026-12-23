@@ -1,0 +1,46 @@
+{
+  "mentoria": {
+    "titulo": "Mentoria 1:1",
+    "boasVindas": "Bem-vindo à mentoria! Aqui ficam os links e materiais do seu mês comigo. Qualquer dúvida, me chama no WhatsApp.",
+    "recursos": [
+      {
+        "id": "whatsapp",
+        "titulo": "Fale comigo no WhatsApp",
+        "descricao": "Contato direto durante todo o mês: dúvidas, código, currículo, o que precisar.",
+        "url": "",
+        "rotulo": "Abrir WhatsApp"
+      },
+      {
+        "id": "agenda",
+        "titulo": "Agende seus encontros",
+        "descricao": "São 4 encontros ao vivo, 1 por semana. Escolha os horários que funcionam pra você.",
+        "url": "",
+        "rotulo": "Agendar"
+      },
+      {
+        "id": "plano",
+        "titulo": "Seu plano de estudo",
+        "descricao": "O plano que vamos montar juntos no primeiro encontro fica aqui.",
+        "url": "",
+        "rotulo": "Abrir plano"
+      },
+      {
+        "id": "materiais",
+        "titulo": "Materiais de apoio",
+        "descricao": "Roteiro de preparação para entrevista, checklist de currículo e LinkedIn.",
+        "url": "",
+        "rotulo": "Ver materiais"
+      }
+    ]
+  },
+  "gratuitos": [
+    {
+      "id": "recomecar",
+      "titulo": "A programação morreu. Bora recomeçar.",
+      "descricao": "Os conhecimentos que todo dev precisa ter na era da IA.",
+      "capa": "https://i.ytimg.com/vi/mUTaU7ZY-nE/hqdefault.jpg",
+      "status": "em breve",
+      "url": "https://www.youtube.com/playlist?list=PLGlJtWpYYlOA"
+    }
+  ]
+}
