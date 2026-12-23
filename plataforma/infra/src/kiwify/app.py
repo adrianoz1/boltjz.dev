@@ -11,7 +11,7 @@ import hmac
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import boto3
 from botocore.exceptions import ClientError
@@ -46,6 +46,26 @@ def token():
             _TOKEN.update(valor=bruto, lido=time.time())
         return bruto
     return _TOKEN["valor"]
+
+
+DURACAO_DIAS = {"mentoria": 30}
+
+
+def nova_expiracao(email, chave):
+    """Compra nova: 30 dias a partir de agora; se ainda tem dias sobrando, soma a partir do fim atual."""
+    dias = DURACAO_DIAS.get(chave)
+    if not dias:
+        return None
+    base = datetime.now(timezone.utc)
+    atual = TABELA.get_item(Key={"PK": f"EMAIL#{email}", "SK": f"ACESSO#{chave}"}).get("Item") or {}
+    if atual.get("status") == "ativo" and atual.get("expiraEm"):
+        try:
+            fim = datetime.fromisoformat(atual["expiraEm"])
+            if fim > base:
+                base = fim
+        except ValueError:
+            pass
+    return (base + timedelta(days=dias)).isoformat(timespec="seconds")
 
 
 def resposta(status, corpo):
@@ -140,9 +160,13 @@ def handler(event, context):
         return resposta(200, {"ok": True, "naoMapeado": True})
 
     if tipo in LIBERAR:
-        TABELA.put_item(Item={"PK": f"EMAIL#{email}", "SK": f"ACESSO#{chave}", "produto": chave,
-                              "produtoNome": NOMES.get(chave, chave), "status": "ativo", "origem": "kiwify",
-                              "pedido": pedido, "liberadoEm": agora})
+        item = {"PK": f"EMAIL#{email}", "SK": f"ACESSO#{chave}", "produto": chave,
+                "produtoNome": NOMES.get(chave, chave), "status": "ativo", "origem": "kiwify",
+                "pedido": pedido, "liberadoEm": agora}
+        expira = nova_expiracao(email, chave)
+        if expira:
+            item["expiraEm"] = expira
+        TABELA.put_item(Item=item)
         criada = garantir_conta(email, nome)
         log.info("acesso liberado: %s (conta nova: %s)", chave, criada)
     else:

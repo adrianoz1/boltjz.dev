@@ -1,4 +1,5 @@
 {
+  "_leia": "oferta.fecha = data em que a turma fecha (mesma data da página boltjz.dev/consultoria). Acesso da mentoria dura DURACAO_DIAS (30) a partir da compra.",
   "mentoria": {
     "titulo": "Mentoria 1:1",
     "boasVindas": "Bem-vindo à mentoria! Aqui ficam os links e materiais do seu mês comigo. Qualquer dúvida, me chama no WhatsApp.",
@@ -39,8 +40,16 @@
       "titulo": "A programação morreu. Bora recomeçar.",
       "descricao": "Os conhecimentos que todo dev precisa ter na era da IA.",
       "capa": "https://i.ytimg.com/vi/mUTaU7ZY-nE/hqdefault.jpg",
-      "status": "em breve",
+      "status": "em andamento",
       "url": "https://www.youtube.com/playlist?list=PLGlJtWpYYlOA"
     }
-  ]
+  ],
+  "oferta": {
+    "produto": "mentoria",
+    "titulo": "Consultoria 1:1",
+    "descricao": "1 mês comigo: 4 encontros ao vivo, WhatsApp direto, preparação para entrevista e estudo compartilhado.",
+    "url": "https://boltjz.dev/consultoria/?utm_source=app.boltjz.dev&utm_medium=painel&utm_campaign=turma-1",
+    "fecha": "2026-12-31T23:59:59-03:00",
+    "espera": "https://chat.whatsapp.com/Dod4Z50Nr5KJHw0roRe775"
+  }
 }

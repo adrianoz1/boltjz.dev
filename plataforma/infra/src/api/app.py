@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -20,6 +20,9 @@ TABELA = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 AQUI = os.path.dirname(__file__)
 with open(os.path.join(AQUI, "conteudo.json"), encoding="utf-8") as f:
     CONTEUDO = json.load(f)
+
+# produtos com prazo: dias de acesso contados a partir da compra
+DURACAO_DIAS = {"mentoria": 30}
 
 
 def resposta(status, corpo):
@@ -34,10 +37,34 @@ def usuario(event):
     return {"sub": c["sub"], "email": str(c.get("email", "")).lower(), "nome": c.get("name", "")}
 
 
-def produtos_ativos(email):
+def _data(txt):
+    try:
+        d = datetime.fromisoformat(str(txt).replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def acessos(email):
+    """Devolve (ativos, expirados). Mentoria vale DURACAO_DIAS a partir da compra (ou até expiraEm)."""
     r = TABELA.query(KeyConditionExpression=Key("PK").eq(f"EMAIL#{email}") & Key("SK").begins_with("ACESSO#"))
-    return [{"produto": i["produto"], "nome": i.get("produtoNome", i["produto"]), "liberadoEm": i.get("liberadoEm")}
-            for i in r["Items"] if i.get("status") == "ativo"]
+    agora = datetime.now(timezone.utc)
+    ativos, expirados = [], []
+    for i in r["Items"]:
+        if i.get("status") != "ativo":
+            continue
+        expira = _data(i.get("expiraEm")) if i.get("expiraEm") else None
+        dias = DURACAO_DIAS.get(i["produto"])
+        if not expira and dias and _data(i.get("liberadoEm")):
+            expira = _data(i["liberadoEm"]) + timedelta(days=dias)
+        p = {"produto": i["produto"], "nome": i.get("produtoNome", i["produto"]), "liberadoEm": i.get("liberadoEm"),
+             "expiraEm": expira.isoformat(timespec="seconds") if expira else None}
+        (expirados if expira and expira <= agora else ativos).append(p)
+    return ativos, expirados
+
+
+def produtos_ativos(email):
+    return acessos(email)[0]
 
 
 def perfil(u):
@@ -60,7 +87,13 @@ def handler(event, context):
     rota = event.get("routeKey", "")
 
     if rota == "GET /me":
-        return resposta(200, {"perfil": perfil(u), "produtos": produtos_ativos(u["email"]),
+        ativos, expirados = acessos(u["email"])
+        oferta = CONTEUDO.get("oferta")
+        if oferta and any(p["produto"] == oferta["produto"] for p in ativos):
+            oferta = None  # já é aluno: não mostra a venda
+        elif oferta:
+            oferta = {**oferta, "expirou": any(p["produto"] == oferta["produto"] for p in expirados)}
+        return resposta(200, {"perfil": perfil(u), "produtos": ativos, "oferta": oferta,
                               "gratuitos": CONTEUDO.get("gratuitos", [])})
 
     if rota == "PATCH /me":
@@ -77,8 +110,12 @@ def handler(event, context):
         return resposta(200, {"ok": True, "nome": nome})
 
     if rota == "GET /mentoria":
-        if not any(p["produto"] == "mentoria" for p in produtos_ativos(u["email"])):
+        ativos, expirados = acessos(u["email"])
+        m = next((p for p in ativos if p["produto"] == "mentoria"), None)
+        if not m:
+            if any(p["produto"] == "mentoria" for p in expirados):
+                return resposta(403, {"erro": "Seu mês de mentoria terminou. Compre de novo para continuar."})
             return resposta(403, {"erro": "Esta área é para alunos da mentoria."})
-        return resposta(200, CONTEUDO["mentoria"])
+        return resposta(200, {**CONTEUDO["mentoria"], "expiraEm": m["expiraEm"]})
 
     return resposta(404, {"erro": "Rota não encontrada."})

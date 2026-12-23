@@ -2,11 +2,12 @@ import { idTokenValido, sair } from './auth'
 
 const API = import.meta.env.VITE_API_URL || ''
 
-export type Produto = { produto: string; nome: string; liberadoEm?: string }
+export type Produto = { produto: string; nome: string; liberadoEm?: string; expiraEm?: string | null }
+export type Oferta = { produto: string; titulo: string; descricao: string; url: string; fecha: string; espera: string; expirou?: boolean }
 export type Gratuito = { id: string; titulo: string; descricao: string; capa?: string; status?: string; url?: string }
-export type Me = { perfil: { email: string; nome: string; pontos: number; criadoEm?: string }; produtos: Produto[]; gratuitos: Gratuito[] }
+export type Me = { perfil: { email: string; nome: string; pontos: number; criadoEm?: string }; produtos: Produto[]; oferta?: Oferta | null; gratuitos: Gratuito[] }
 export type Recurso = { id: string; titulo: string; descricao: string; url: string; rotulo: string }
-export type Mentoria = { titulo: string; boasVindas: string; recursos: Recurso[] }
+export type Mentoria = { titulo: string; boasVindas: string; recursos: Recurso[]; expiraEm?: string | null }
 
 export class ErroApi extends Error {
   constructor(public status: number, mensagem: string) { super(mensagem) }

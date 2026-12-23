@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buscarMentoria, ErroApi, type Mentoria } from '../api'
+import Contador from '../components/Contador'
 
 export default function MentoriaPagina() {
   const [dados, setDados] = useState<Mentoria | null>(null)
@@ -16,7 +17,7 @@ export default function MentoriaPagina() {
         <h1>Mentoria <em>1:1</em></h1>
         <p className="erro">{erro.msg}</p>
         {erro.status === 403 && (
-          <p className="vazio">Quer entrar na mentoria? <a href="https://boltjz.dev/consultoria/">Conheça a mentoria</a>. Se já comprou, entre com o email da compra.</p>
+          <p className="vazio">Quer entrar na mentoria? <a href="https://boltjz.dev/consultoria/?utm_source=app.boltjz.dev&utm_medium=mentoria&utm_campaign=turma-1">Conheça a mentoria</a>. Se já comprou, entre com o email da compra.</p>
         )}
         <p><Link to="/painel">← Voltar</Link></p>
       </section>
@@ -28,6 +29,7 @@ export default function MentoriaPagina() {
       <p><Link to="/painel">← Início</Link></p>
       <h1>{dados.titulo.split(' ')[0]} <em>{dados.titulo.split(' ').slice(1).join(' ')}</em></h1>
       <p className="sub esquerda">{dados.boasVindas}</p>
+      {dados.expiraEm && <Contador ate={dados.expiraEm} rotulo="Seu acesso termina em" />}
       <div className="grade">
         {dados.recursos.map(r => (
           <div key={r.id} className="card">

@@ -77,5 +77,11 @@ input:disabled { opacity: .6; }
 .selo { display: inline-block; font-size: 12px; letter-spacing: .05em; color: var(--bg); background: var(--amarelo); border-radius: 7px; padding: 3px 8px; }
 .selo-sec { background: transparent; color: var(--amarelo); border: 1px solid #ffd13d66; }
 
+.contador { margin: 10px 0 4px; color: var(--suave); font-size: 14px; }
+.contador span { margin-right: 6px; }
+.contador b { display: inline-block; min-width: 1.15em; font-variant-numeric: tabular-nums; font-family: var(--titulo); font-weight: 400; color: var(--amarelo); font-size: 24px; margin-left: 4px; }
+.card-oferta { border-color: #ffd13d66; background: linear-gradient(160deg, #2a1d05 0%, var(--card) 55%); }
+.card-oferta .acao { color: var(--amarelo); margin-top: 10px; }
+
 .rodape { padding: 28px 0; text-align: center; color: var(--suave); font-size: 14px; border-top: 1px solid var(--linha); }
 @media (prefers-reduced-motion: reduce) { .btn, .card-link { transition: none; } }

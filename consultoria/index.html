@@ -361,6 +361,13 @@ footer a{color:#fff}
   const FECHA = new Date('2026-12-31T23:59:59-03:00');
   const ESPERA = 'https://chat.whatsapp.com/Dod4Z50Nr5KJHw0roRe775';
   const q = s => document.querySelectorAll(s);
+  // repassa utm_* / src da página para o checkout, para a Kiwify registrar de onde veio a venda
+  const origem = new URLSearchParams(location.search);
+  q('[data-checkout]').forEach(a => {
+    const u = new URL(a.href);
+    origem.forEach((v, k) => { if (/^(utm_\w+|src|sck)$/.test(k)) u.searchParams.set(k, v.slice(0, 100)); });
+    a.href = u.toString();
+  });
   function fechar() {
     q('[data-aberta]').forEach(e => e.hidden = true);
     q('[data-fechada]').forEach(e => e.hidden = false);

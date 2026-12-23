@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/api.ts","./src/auth.ts","./src/main.tsx","./src/pages/Acesso.tsx","./src/pages/Mentoria.tsx","./src/pages/Painel.tsx","./src/pages/Perfil.tsx"],"version":"5.6.3"}
+{"root":["./src/App.tsx","./src/api.ts","./src/auth.ts","./src/main.tsx","./src/components/Contador.tsx","./src/pages/Acesso.tsx","./src/pages/Mentoria.tsx","./src/pages/Painel.tsx","./src/pages/Perfil.tsx"],"version":"5.6.3"}

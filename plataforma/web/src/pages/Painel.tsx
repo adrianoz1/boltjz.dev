@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { buscarMe, type Me } from '../api'
+import { buscarMe, type Me, type Oferta } from '../api'
+import Contador from '../components/Contador'
 
 const ROTAS: Record<string, string> = { mentoria: '/mentoria' }
 
@@ -19,21 +20,22 @@ export default function Painel() {
       <h1>Olá, <em>{primeiro}</em> ⚡</h1>
 
       <h2>Seus produtos</h2>
-      {me.produtos.length === 0 ? (
-        <p className="vazio">Você ainda não tem produtos. Se comprou algo, confira se entrou com o mesmo email da compra.</p>
-      ) : (
-        <div className="grade">
-          {me.produtos.map(p => (
-            <Link key={p.produto} to={ROTAS[p.produto] || '/painel'} className="card card-link">
-              <span className="selo">Liberado</span>
-              <h3>{p.nome}</h3>
-              <p>Acessar →</p>
-            </Link>
-          ))}
-        </div>
+      <div className="grade">
+        {me.produtos.map(p => (
+          <Link key={p.produto} to={ROTAS[p.produto] || '/painel'} className="card card-link">
+            <span className="selo">Liberado</span>
+            <h3>{p.nome}</h3>
+            {p.expiraEm && <Contador ate={p.expiraEm} rotulo="Seu acesso termina em" />}
+            <p>Acessar →</p>
+          </Link>
+        ))}
+        {me.oferta && <CardOferta oferta={me.oferta} />}
+      </div>
+      {me.produtos.length === 0 && (
+        <p className="vazio">Já comprou? Confira se entrou com o mesmo email da compra.</p>
       )}
 
-      <h2>Conteúdos gratuitos</h2>
+      <h2>Conteúdos</h2>
       <div className="grade">
         {me.gratuitos.map(g => (
           <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">
@@ -47,5 +49,19 @@ export default function Painel() {
         ))}
       </div>
     </section>
+  )
+}
+
+function CardOferta({ oferta }: { oferta: Oferta }) {
+  const [fechada, setFechada] = useState(new Date(oferta.fecha).getTime() <= Date.now())
+  const href = fechada ? oferta.espera : oferta.url
+  return (
+    <a href={href} target="_blank" rel="noopener" className="card card-link card-oferta">
+      <span className={fechada ? 'selo selo-sec' : 'selo'}>{fechada ? 'Turma fechada' : 'Inscrições abertas'}</span>
+      <h3>{oferta.titulo}</h3>
+      <p>{oferta.expirou ? 'Seu mês de mentoria terminou. Quer continuar? Garanta sua vaga na turma.' : oferta.descricao}</p>
+      {!fechada && <Contador ate={oferta.fecha} rotulo="Fecha em" aoAcabar={() => setFechada(true)} />}
+      <p className="acao">{fechada ? 'Entrar na lista de espera →' : 'Quero minha vaga →'}</p>
+    </a>
   )
 }
