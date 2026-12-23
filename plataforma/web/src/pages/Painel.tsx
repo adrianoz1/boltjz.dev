@@ -21,6 +21,14 @@ export default function Painel() {
 
       <h2>Conteúdos</h2>
       <div className="grade">
+        {me.produtos.map(p => (
+          <Link key={p.produto} to={ROTAS[p.produto] || '/painel'} className="card card-link">
+            <span className="selo">Liberado</span>
+            <h3>{p.nome}</h3>
+            {p.expiraEm && <Contador ate={p.expiraEm} rotulo="Seu acesso termina em" />}
+            <p>Acessar →</p>
+          </Link>
+        ))}
         {me.gratuitos.map(g => {
           const miolo = (
             <>
@@ -38,23 +46,8 @@ export default function Painel() {
             <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">{miolo}</a>
           )
         })}
-      </div>
-
-      <h2>Seus produtos</h2>
-      <div className="grade">
-        {me.produtos.map(p => (
-          <Link key={p.produto} to={ROTAS[p.produto] || '/painel'} className="card card-link">
-            <span className="selo">Liberado</span>
-            <h3>{p.nome}</h3>
-            {p.expiraEm && <Contador ate={p.expiraEm} rotulo="Seu acesso termina em" />}
-            <p>Acessar →</p>
-          </Link>
-        ))}
         {me.oferta && <CardOferta oferta={me.oferta} />}
       </div>
-      {me.produtos.length === 0 && (
-        <p className="vazio">Já comprou? Confira se entrou com o mesmo email da compra.</p>
-      )}
     </section>
   )
 }
