@@ -34,7 +34,7 @@ export default function Perfil() {
           {msg && <p className="ok-msg">{msg}</p>}
           <button className="btn" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button>
         </form>
-        <p className="dica">Pontos: <b>{me.perfil.pontos}</b></p>
+        <p className="dica">{me.perfil.nivel.nome} · {me.perfil.xp} XP · {me.perfil.raios} raios</p>
         <button className="link" onClick={() => sair()}>Sair da conta</button>
       </div>
     </section>

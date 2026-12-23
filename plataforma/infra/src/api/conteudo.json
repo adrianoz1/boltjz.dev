@@ -1,5 +1,5 @@
 {
-  "_leia": "oferta.fecha = data em que a turma fecha (mesma data da página boltjz.dev/consultoria). Acesso da mentoria dura DURACAO_DIAS (30) a partir da compra.",
+  "_leia": "oferta.fecha = data em que a turma fecha (mesma data da página boltjz.dev/consultoria). Acesso da mentoria dura DURACAO_DIAS (30) a partir da compra. Loja: preços em raios; cupons são carregados com infra/cupons.py.",
   "mentoria": {
     "titulo": "Mentoria 1:1",
     "boasVindas": "Bem-vindo à mentoria! Aqui ficam os links e materiais do seu mês comigo. Qualquer dúvida, me chama no WhatsApp.",
@@ -63,30 +63,58 @@
           "numero": "Piloto",
           "titulo": "Luto: a programação morreu",
           "youtube": "mUTaU7ZY-nE",
-          "duracao": "2:08"
+          "duracao": "2:08",
+          "segundos": 128
         },
         {
           "id": "ep1",
           "numero": "EP 1",
           "titulo": "Tirando o peso morto da mochila dev",
           "youtube": "kNsr8QNC4Do",
-          "duracao": "8:12"
+          "duracao": "8:12",
+          "segundos": 492
         },
         {
           "id": "ep2",
           "numero": "EP 2",
           "titulo": "Linguagem de programação ainda importa?",
           "youtube": "rwQxnNya3Xs",
-          "duracao": "7:45"
+          "duracao": "7:45",
+          "segundos": 465
         },
         {
           "id": "ep3",
           "numero": "EP 3",
           "titulo": "Como a internet funciona para quem nunca entendeu",
           "youtube": "4WB8ZzojFkg",
-          "duracao": "8:00"
+          "duracao": "8:00",
+          "segundos": 480
         }
       ]
     }
-  }
+  },
+  "loja": [
+    {
+      "id": "selo-raio",
+      "tipo": "visual",
+      "titulo": "Selo ⚡ ao lado do nome",
+      "descricao": "Aparece nos seus comentários e no ranking.",
+      "preco": 100
+    },
+    {
+      "id": "nome-dourado",
+      "tipo": "visual",
+      "titulo": "Nome dourado",
+      "descricao": "Seu nome em dourado nos comentários e no ranking.",
+      "preco": 300
+    },
+    {
+      "id": "cupom-mentoria-10",
+      "tipo": "cupom",
+      "titulo": "10% de desconto na mentoria",
+      "descricao": "Cupom de uso único para a próxima turma da mentoria.",
+      "preco": 500,
+      "produto": "mentoria"
+    }
+  ]
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buscarMe, type Me, type Oferta } from '../api'
 import Contador from '../components/Contador'
+import { Raios } from '../components/Moeda'
 
 const ROTAS: Record<string, string> = { mentoria: '/mentoria' }
 
@@ -18,6 +19,11 @@ export default function Painel() {
   return (
     <section className="wrap pagina">
       <h1>Olá, <em>{primeiro}</em> ⚡</h1>
+      <Link to="/raios" className="faixa-raios">
+        <Raios valor={me.perfil.raios} tamanho={22} />
+        <span><b>{me.perfil.nivel.nome}</b> · {me.perfil.xp} XP</span>
+        <span className="faixa-acao">Ver carteira e loja →</span>
+      </Link>
 
       <h2>Conteúdos</h2>
       <div className="grade">

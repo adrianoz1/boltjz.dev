@@ -129,3 +129,71 @@ input:disabled { opacity: .6; }
 .com-acoes .btn, .caixa-acoes .btn, .aula-cabeca .btn { margin-top: 0; }
 .btn-sec.btn-peq { box-shadow: inset 0 0 0 2px #ffffff40; }
 .com-acoes .btn-peq { font-size: 14px; padding: 7px 14px; }
+
+/* ---------- moeda Raio ---------- */
+.face-moeda { display: inline-block; vertical-align: middle; flex: none; }
+.raios-valor { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.moeda3d { position: relative; perspective: 700px; margin: 0 auto; }
+.moeda3d-corpo { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-25deg) rotateX(8deg); }
+.moeda3d-corpo.girando { animation: girar 6s cubic-bezier(.45, .05, .55, .95) infinite; }
+.moeda3d-face, .moeda3d-borda { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; }
+.moeda3d-borda { backface-visibility: visible; background: linear-gradient(90deg, #6e5004, #d9a514 30%, #fff0a0 50%, #c8940f 70%, #5c4303); }
+.moeda3d-sombra { position: absolute; left: 15%; right: 15%; bottom: -14%; height: 10%; border-radius: 50%; background: #000; opacity: .45; filter: blur(8px); animation: sombra 6s ease-in-out infinite; }
+@keyframes girar { 0% { transform: rotateX(8deg) rotateY(0deg); } 100% { transform: rotateX(8deg) rotateY(360deg); } }
+@keyframes sombra { 0%, 50%, 100% { transform: scaleX(1); } 25%, 75% { transform: scaleX(.35); } }
+@media (prefers-reduced-motion: reduce) { .moeda3d-corpo.girando, .moeda3d-sombra { animation: none; } }
+
+/* ---------- economia ---------- */
+.topo nav .saldo { color: var(--amarelo); font-weight: 600; }
+.barra { height: 8px; background: #ffffff14; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+.barra > span { display: block; height: 100%; background: linear-gradient(90deg, #d9a514, var(--amarelo)); border-radius: inherit; transition: width .4s; }
+.barra.mini { display: inline-block; width: 90px; height: 6px; margin: 0 8px 0 0; vertical-align: middle; }
+.curso-progresso { max-width: 520px; margin-top: 10px; }
+.curso-progresso small, .dica { color: var(--suave); font-size: 14px; }
+.aula-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 14px; }
+.aula-acoes .btn { margin-top: 0; display: inline-flex; align-items: center; gap: 6px; }
+.aula-meta { color: var(--suave); font-size: 14px; }
+.aula-feita { color: var(--ok); font-weight: 600; }
+.faixa-raios { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 18px; padding: 12px 18px; border: 1px solid #ffd13d55; border-radius: 14px; background: #ffd13d0d; text-decoration: none; color: #fff; max-width: 640px; font-size: 18px; }
+.faixa-raios .faixa-acao { margin-left: auto; color: var(--amarelo); font-size: 15px; }
+.raio-btn { display: inline-flex; align-items: center; gap: 6px; background: #ffd13d12; border: 1px solid #ffd13d55; color: var(--amarelo); border-radius: 99px; padding: 5px 12px 5px 6px; font: inherit; font-size: 14px; cursor: pointer; }
+.raio-btn:hover:not(:disabled) { background: #ffd13d26; }
+.raio-btn.dado { background: #ffd13d33; }
+.raio-btn:disabled { cursor: default; opacity: 1; }
+.com-nivel { font-size: 12px; color: var(--suave); border: 1px solid var(--linha); border-radius: 7px; padding: 2px 7px; }
+.com-nome { display: inline-flex; align-items: center; gap: 5px; }
+.com-nome.dourado, .nome.dourado { color: var(--amarelo); background: #ffd13d1a; text-shadow: 0 0 10px #ffd13d55; }
+.com-fixado { color: var(--amarelo); font-size: 13px; }
+.com-ajudou { color: var(--ok); font-size: 13px; border: 1px solid #7dffb255; border-radius: 7px; padding: 2px 7px; }
+.carteira { display: grid; grid-template-columns: 190px 1fr; gap: 28px; align-items: center; max-width: 720px; }
+@media (max-width: 600px) { .carteira { grid-template-columns: 1fr; text-align: center; } }
+.carteira h1 { margin: 6px 0; font-size: 46px; }
+.carteira-nivel { color: #fff; font-size: 17px; }
+.regras .card p { line-height: 1.6; }
+.indica { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.indica code { flex: 1 1 280px; background: #00000055; padding: 10px 12px; border-radius: 10px; font-size: 14px; overflow-wrap: anywhere; }
+.indica .btn, .loja-item .btn { margin-top: 0; }
+.indica .dica { flex-basis: 100%; }
+.loja-item .preco { color: var(--amarelo); font-size: 20px; margin: 10px 0; }
+.cupom { background: #00000055; color: var(--amarelo); padding: 4px 8px; border-radius: 8px; font-size: 16px; letter-spacing: .05em; }
+.aviso { color: var(--amarelo); margin-bottom: 10px; }
+.extrato { list-style: none; max-width: 720px; }
+.extrato li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); font-size: 15px; }
+.extrato-desc { flex: 1; }
+.extrato .mais { color: var(--ok); display: inline-flex; align-items: center; gap: 4px; }
+.extrato .menos { color: var(--erro); display: inline-flex; align-items: center; gap: 4px; }
+.eco .card { display: grid; gap: 6px; }
+.eco small { color: var(--suave); }
+.eco b { font-size: 22px; color: var(--amarelo); }
+.termos { margin-top: 14px; max-width: 720px; line-height: 1.6; }
+.ranking { list-style: none; max-width: 720px; margin-top: 20px; }
+.ranking li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--linha); }
+.ranking li.eu { background: #ffd13d12; border-radius: 10px; }
+.ranking .pos { width: 36px; font-size: 18px; }
+.ranking .nome { flex: 1; display: inline-flex; align-items: center; gap: 6px; }
+.ganhos { position: fixed; right: 18px; bottom: 18px; display: grid; gap: 10px; z-index: 50; }
+.ganho { display: flex; align-items: center; gap: 10px; background: #1d1236; border: 1px solid #ffd13d88; border-radius: 14px; padding: 12px 16px; box-shadow: 0 10px 30px #000a; animation: ganhoEntra .35s ease-out; }
+.ganho-raios { display: inline-flex; align-items: center; gap: 6px; color: var(--amarelo); font-family: var(--titulo); font-size: 22px; }
+.ganho-xp { color: var(--ok); font-weight: 700; }
+.ganho-motivo { color: var(--suave); font-size: 14px; }
+@keyframes ganhoEntra { from { transform: translateY(20px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }

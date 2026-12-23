@@ -1,6 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { sair, sessaoAtual } from './auth'
+import { buscarMe, guardarIndicacao, perfilEmCache, type Perfil as PerfilT } from './api'
+import { Raios } from './components/Moeda'
+import Ganhos from './components/Ganhos'
+import RaiosPagina from './pages/Raios'
+import RankingPagina from './pages/Ranking'
+
+guardarIndicacao()
+
+function useSaldo(logado: boolean) {
+  const [p, setP] = useState<PerfilT | null>(perfilEmCache())
+  useEffect(() => {
+    const ouvir = (e: Event) => setP((e as CustomEvent).detail as PerfilT)
+    window.addEventListener('perfil', ouvir)
+    if (logado && !perfilEmCache()) buscarMe().catch(() => {})
+    return () => window.removeEventListener('perfil', ouvir)
+  }, [logado])
+  return logado ? p : null
+}
 import { Entrar, CriarConta, Confirmar, EsqueciSenha } from './pages/Acesso'
 import Painel from './pages/Painel'
 import MentoriaPagina from './pages/Mentoria'
@@ -27,6 +45,7 @@ function Protegida({ children }: { children: ReactNode }) {
 
 function Topo() {
   const s = useSessao()
+  const saldo = useSaldo(!!s)
   return (
     <header className="topo">
       <div className="wrap topo-in">
@@ -34,6 +53,10 @@ function Topo() {
         {s ? (
           <nav>
             <NavLink to="/painel">Início</NavLink>
+            <NavLink to="/ranking">Ranking</NavLink>
+            <NavLink to="/raios" className="saldo" aria-label={saldo ? `${saldo.raios} raios` : 'Raios'}>
+              {saldo ? <Raios valor={saldo.raios} /> : <Raios valor={0} />}
+            </NavLink>
             <NavLink to="/perfil">Perfil</NavLink>
             <button className="link" onClick={() => sair()}>Sair</button>
           </nav>
@@ -64,6 +87,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Topo />
+      <Ganhos />
       <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
@@ -74,6 +98,8 @@ export default function App() {
           <Route path="/painel" element={<Protegida><Painel /></Protegida>} />
           <Route path="/mentoria" element={<Protegida><MentoriaPagina /></Protegida>} />
           <Route path="/curso/:curso/:aula?" element={<Protegida><CursoPagina /></Protegida>} />
+          <Route path="/raios" element={<Protegida><RaiosPagina /></Protegida>} />
+          <Route path="/ranking" element={<Protegida><RankingPagina /></Protegida>} />
           <Route path="/perfil" element={<Protegida><Perfil /></Protegida>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
