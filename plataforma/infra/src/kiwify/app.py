@@ -31,15 +31,21 @@ NOMES = {"mentoria": "Mentoria 1:1"}
 
 LIBERAR = {"order_approved", "paid", "compra_aprovada"}
 REVOGAR = {"order_refunded", "refunded", "chargeback", "chargedback", "compra_reembolsada"}
-_TOKEN = None
+_TOKEN = {"valor": None, "lido": 0.0}
 
 
 def token():
-    global _TOKEN
-    if _TOKEN is None:
+    """Lê o token do Secrets Manager e guarda por 5 minutos (nunca guarda o valor provisório)."""
+    import time
+    if _TOKEN["valor"] is None or time.time() - _TOKEN["lido"] > 300:
         sm = boto3.client("secretsmanager")
-        _TOKEN = sm.get_secret_value(SecretId=os.environ["TOKEN_SECRET_ID"])["SecretString"].strip()
-    return _TOKEN
+        bruto = sm.get_secret_value(SecretId=os.environ["TOKEN_SECRET_ID"])["SecretString"].strip()
+        if bruto.startswith("{"):  # aceita também {"token": "..."}
+            bruto = str(json.loads(bruto).get("token", "")).strip()
+        if bruto and bruto != "TROCAR":
+            _TOKEN.update(valor=bruto, lido=time.time())
+        return bruto
+    return _TOKEN["valor"]
 
 
 def resposta(status, corpo):
