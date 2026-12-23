@@ -1,0 +1,57 @@
+name: Esteira
+
+# Todo PR para a main passa pelos testes do site.
+# O deploy no GitHub Pages (boltjz.dev) só roda quando a mudança entra na main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: esteira-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testes:
+    name: Testes do site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/requirements.txt && python -m playwright install --with-deps chromium
+      - name: Páginas, links, segurança e navegador
+        run: python -m pytest
+      - name: Monta o site (sem testes nem arquivos do repositório)
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git*' --exclude tests --exclude pytest.ini --exclude README.md --exclude _site ./ _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy no GitHub Pages
+    needs: [testes]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Confere que o site respondeu
+        run: sleep 20 && curl -fsS -o /dev/null https://boltjz.dev/ && curl -fsS -o /dev/null https://boltjz.dev/consultoria/
