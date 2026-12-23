@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Ganho } from '../api'
 import { FaceMoeda } from './Moeda'
+import { reduzMovimento } from './Celebracao'
 
 type Aviso = Ganho & { id: number }
 
@@ -10,7 +11,10 @@ export default function Ganhos() {
   useEffect(() => {
     let n = 0
     const ouvir = (e: Event) => {
-      const novos = ((e as CustomEvent).detail as Ganho[]).map(g => ({ ...g, id: Date.now() + n++ }))
+      const lista = (e as CustomEvent).detail as Ganho[]
+      // com raios, quem mostra é a celebração no meio da tela (a não ser com movimento reduzido)
+      if (!reduzMovimento() && lista.some(g => g.raios > 0)) return
+      const novos = lista.map(g => ({ ...g, id: Date.now() + n++ }))
       setAvisos(a => [...a, ...novos])
       novos.forEach(x => setTimeout(() => setAvisos(a => a.filter(y => y.id !== x.id)), 4200))
     }

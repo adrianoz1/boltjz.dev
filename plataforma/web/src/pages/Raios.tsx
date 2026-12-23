@@ -4,6 +4,7 @@ import {
   type ItemLoja, type Lancamento, type Me,
 } from '../api'
 import Moeda, { FaceMoeda, Raios } from '../components/Moeda'
+import { ligarSom, somLigado, somMoeda } from '../lib/som'
 
 const SOBRE: Record<string, string> = {
   'Estagiário': 'Todo mundo começa aqui.',
@@ -48,6 +49,7 @@ export default function RaiosPagina() {
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
   const [copiado, setCopiado] = useState(false)
+  const [som, setSom] = useState(somLigado())
 
   const carregar = () => {
     buscarMe().then(setMe).catch(e => setErro(e.message))
@@ -92,6 +94,9 @@ export default function RaiosPagina() {
           <h1><Raios valor={p.raios} tamanho={40} /></h1>
           <p className="carteira-nivel"><a href="#niveis"><b>{p.nivel.nome}</b></a> · {p.xp.toLocaleString('pt-BR')} XP{p.sequencia > 1 ? ` · 🔥 ${p.sequencia} dias seguidos` : ''}</p>
           <div className="barra" aria-label={prox ? `Faltam ${prox.xp - p.xp} XP para ${prox.nome}` : 'Nível máximo'}><span style={{ width: `${pct}%` }} /></div>
+          <button className="link som" onClick={() => { const v = !som; ligarSom(v); setSom(v); if (v) somMoeda() }}>
+            {som ? '🔊 Som das moedas ligado' : '🔇 Som das moedas desligado'}
+          </button>
           <small className="dica">{prox ? `Faltam ${(prox.xp - p.xp).toLocaleString('pt-BR')} XP para ${prox.nome}` : 'Você chegou ao topo da carreira!'}</small>
         </div>
       </div>

@@ -56,3 +56,15 @@ export default function Moeda({ tamanho = 120, girando = true }: { tamanho?: num
 export function Raios({ valor, tamanho = 18 }: { valor: number; tamanho?: number }) {
   return <span className="raios-valor"><FaceMoeda tamanho={tamanho} />{valor.toLocaleString('pt-BR')}</span>
 }
+
+let contadorSvg = 0
+/** Mesma face em texto, com ids únicos (para moedas criadas fora do React, como as que voam). */
+export function faceMoedaHtml(tamanho = 28) {
+  const id = `mv${++contadorSvg}`
+  return `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 100 100" aria-hidden="true"><defs>
+<radialGradient id="o${id}" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#ffd84f"/><stop offset=".75" stop-color="#e3a919"/><stop offset="1" stop-color="#a87f0a"/></radialGradient>
+<linearGradient id="a${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#d9a514"/><stop offset="1" stop-color="#7d5c06"/></linearGradient></defs>
+<circle cx="50" cy="50" r="49" fill="url(#a${id})"/><circle cx="50" cy="50" r="43" fill="url(#o${id})"/>
+<path d="M57.5 19 L33 53 H48 L42.5 81 L67 45 H52 Z" fill="#1a0f33"/>
+<ellipse cx="36" cy="27" rx="17" ry="8" fill="#fff" opacity=".28" transform="rotate(-28 36 27)"/></svg>`
+}

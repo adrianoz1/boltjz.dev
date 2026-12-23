@@ -2,8 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { sair, sessaoAtual } from './auth'
 import { buscarMe, guardarIndicacao, perfilEmCache, type Perfil as PerfilT } from './api'
-import { Raios } from './components/Moeda'
 import Ganhos from './components/Ganhos'
+import Celebracao from './components/Celebracao'
+import SaldoTopo from './components/SaldoTopo'
 import RaiosPagina from './pages/Raios'
 import RankingPagina from './pages/Ranking'
 
@@ -54,9 +55,7 @@ function Topo() {
           <nav>
             <NavLink to="/painel">Início</NavLink>
             <NavLink to="/ranking">Ranking</NavLink>
-            <NavLink to="/raios" className="saldo" aria-label={saldo ? `${saldo.raios} raios` : 'Raios'}>
-              {saldo ? <Raios valor={saldo.raios} /> : <Raios valor={0} />}
-            </NavLink>
+            <SaldoTopo perfil={saldo} />
             <NavLink to="/perfil">Perfil</NavLink>
             <button className="link" onClick={() => sair()}>Sair</button>
           </nav>
@@ -88,6 +87,7 @@ export default function App() {
     <BrowserRouter>
       <Topo />
       <Ganhos />
+      <Celebracao />
       <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
