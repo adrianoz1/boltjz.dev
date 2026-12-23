@@ -46,6 +46,7 @@ Resources:
           Projection: { ProjectionType: ALL }
       PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
       SSESpecification: { SSEEnabled: true }
+      TimeToLiveSpecification: { AttributeName: expira, Enabled: true }
 
   # ---------- login ----------
   UserPool:
@@ -99,6 +100,14 @@ Resources:
         EmailSendingAccount: DEVELOPER
         SourceArn: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${MailIdentity}
         From: !Sub "Bolt <${FromAddress}>"
+
+  # quem está nesse grupo aparece com o selo "equipe" e pode remover comentários
+  EquipeGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: equipe
+      Description: Equipe do Bolt (selo nos comentários e moderação)
+      UserPoolId: !Ref UserPool
 
   UserPoolClient:
     Type: AWS::Cognito::UserPoolClient
@@ -274,6 +283,42 @@ Resources:
       AuthorizerId: !Ref JwtAuthorizer
       Target: !Sub integrations/${ApiIntegration}
 
+  RouteCurso:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: GET /cursos/{curso}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${ApiIntegration}
+
+  RouteComentariosGet:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: GET /aulas/{curso}/{aula}/comentarios
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${ApiIntegration}
+
+  RouteComentariosPost:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: POST /aulas/{curso}/{aula}/comentarios
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${ApiIntegration}
+
+  RouteComentariosDelete:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: DELETE /aulas/{curso}/{aula}/comentarios/{id}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref JwtAuthorizer
+      Target: !Sub integrations/${ApiIntegration}
+
   RouteKiwify:
     Type: AWS::ApiGatewayV2::Route
     Properties:
@@ -289,7 +334,7 @@ Resources:
 
   HttpStage:
     Type: AWS::ApiGatewayV2::Stage
-    DependsOn: [RouteGetMe, RoutePatchMe, RouteMentoria, RouteKiwify]
+    DependsOn: [RouteGetMe, RoutePatchMe, RouteMentoria, RouteKiwify, RouteCurso, RouteComentariosGet, RouteComentariosPost, RouteComentariosDelete]
     Properties:
       ApiId: !Ref HttpApi
       StageName: $default

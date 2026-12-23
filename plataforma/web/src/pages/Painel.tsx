@@ -21,16 +21,23 @@ export default function Painel() {
 
       <h2>Conteúdos</h2>
       <div className="grade">
-        {me.gratuitos.map(g => (
-          <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">
-            {g.capa && <img src={g.capa} alt="" loading="lazy" />}
-            <div>
-              {g.status && <span className="selo selo-sec">{g.status}</span>}
-              <h3>{g.titulo}</h3>
-              <p>{g.descricao}</p>
-            </div>
-          </a>
-        ))}
+        {me.gratuitos.map(g => {
+          const miolo = (
+            <>
+              {g.capa && <img src={g.capa} alt="" loading="lazy" />}
+              <div>
+                {g.status && <span className="selo selo-sec">{g.status}</span>}
+                <h3>{g.titulo}</h3>
+                <p>{g.descricao}</p>
+              </div>
+            </>
+          )
+          return g.rota ? (
+            <Link key={g.id} to={g.rota} className="card card-link card-capa">{miolo}</Link>
+          ) : (
+            <a key={g.id} href={g.url} target="_blank" rel="noopener noreferrer" className="card card-link card-capa">{miolo}</a>
+          )
+        })}
       </div>
 
       <h2>Seus produtos</h2>

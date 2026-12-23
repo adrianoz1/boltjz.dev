@@ -41,7 +41,8 @@
       "descricao": "Os conhecimentos que todo dev precisa ter na era da IA.",
       "capa": "https://i.ytimg.com/vi/mUTaU7ZY-nE/hqdefault.jpg",
       "status": "em andamento",
-      "url": "https://www.youtube.com/playlist?list=PLGlJtWpYYlOA"
+      "url": "https://www.youtube.com/playlist?list=PLGlJtWpYYlOA",
+      "rota": "/curso/recomecar"
     }
   ],
   "oferta": {
@@ -51,5 +52,41 @@
     "url": "https://boltjz.dev/consultoria/?utm_source=app.boltjz.dev&utm_medium=painel&utm_campaign=turma-1",
     "fecha": "2026-12-31T23:59:59-03:00",
     "espera": "https://chat.whatsapp.com/Dod4Z50Nr5KJHw0roRe775"
+  },
+  "cursos": {
+    "recomecar": {
+      "titulo": "A programação morreu. Bora recomeçar.",
+      "descricao": "Os conhecimentos que todo dev precisa ter na era da IA. Assista aqui, comente e tire dúvidas com a turma.",
+      "aulas": [
+        {
+          "id": "piloto",
+          "numero": "Piloto",
+          "titulo": "Luto: a programação morreu",
+          "youtube": "mUTaU7ZY-nE",
+          "duracao": "2:08"
+        },
+        {
+          "id": "ep1",
+          "numero": "EP 1",
+          "titulo": "Tirando o peso morto da mochila dev",
+          "youtube": "kNsr8QNC4Do",
+          "duracao": "8:12"
+        },
+        {
+          "id": "ep2",
+          "numero": "EP 2",
+          "titulo": "Linguagem de programação ainda importa?",
+          "youtube": "rwQxnNya3Xs",
+          "duracao": "7:45"
+        },
+        {
+          "id": "ep3",
+          "numero": "EP 3",
+          "titulo": "Como a internet funciona para quem nunca entendeu",
+          "youtube": "4WB8ZzojFkg",
+          "duracao": "8:00"
+        }
+      ]
+    }
   }
 }

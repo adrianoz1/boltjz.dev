@@ -4,7 +4,7 @@ const API = import.meta.env.VITE_API_URL || ''
 
 export type Produto = { produto: string; nome: string; liberadoEm?: string; expiraEm?: string | null }
 export type Oferta = { produto: string; titulo: string; descricao: string; url: string; fecha: string; espera: string; expirou?: boolean }
-export type Gratuito = { id: string; titulo: string; descricao: string; capa?: string; status?: string; url?: string }
+export type Gratuito = { id: string; titulo: string; descricao: string; capa?: string; status?: string; url?: string; rota?: string }
 export type Me = { perfil: { email: string; nome: string; pontos: number; criadoEm?: string }; produtos: Produto[]; oferta?: Oferta | null; gratuitos: Gratuito[] }
 export type Recurso = { id: string; titulo: string; descricao: string; url: string; rotulo: string }
 export type Mentoria = { titulo: string; boasVindas: string; recursos: Recurso[]; expiraEm?: string | null }
@@ -30,3 +30,18 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: object): Promi
 export const buscarMe = () => chamar<Me>('GET', '/me')
 export const salvarNome = (nome: string) => chamar<{ ok: boolean; nome: string }>('PATCH', '/me', { nome })
 export const buscarMentoria = () => chamar<Mentoria>('GET', '/mentoria')
+
+export type Aula = { id: string; numero: string; titulo: string; youtube: string; duracao?: string }
+export type Curso = { id: string; titulo: string; descricao: string; aulas: Aula[] }
+export type Comentario = {
+  id: string; pai?: string | null; criadoEm: string; texto: string; removido: boolean; meu: boolean
+  autor: { nome: string; equipe: boolean }
+}
+
+export const buscarCurso = (curso: string) => chamar<Curso>('GET', `/cursos/${encodeURIComponent(curso)}`)
+export const buscarComentarios = (curso: string, aula: string) =>
+  chamar<{ comentarios: Comentario[]; equipe: boolean }>('GET', `/aulas/${encodeURIComponent(curso)}/${encodeURIComponent(aula)}/comentarios`)
+export const comentar = (curso: string, aula: string, texto: string, pai?: string) =>
+  chamar<{ comentario: Comentario }>('POST', `/aulas/${encodeURIComponent(curso)}/${encodeURIComponent(aula)}/comentarios`, { texto, pai })
+export const removerComentario = (curso: string, aula: string, id: string) =>
+  chamar<{ ok: boolean }>('DELETE', `/aulas/${encodeURIComponent(curso)}/${encodeURIComponent(aula)}/comentarios/${encodeURIComponent(id)}`)

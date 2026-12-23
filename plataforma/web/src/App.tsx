@@ -5,6 +5,7 @@ import { Entrar, CriarConta, Confirmar, EsqueciSenha } from './pages/Acesso'
 import Painel from './pages/Painel'
 import MentoriaPagina from './pages/Mentoria'
 import Perfil from './pages/Perfil'
+import CursoPagina from './pages/Curso'
 
 function useSessao() {
   const [s, setS] = useState(sessaoAtual())
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/esqueci-senha" element={<EsqueciSenha />} />
           <Route path="/painel" element={<Protegida><Painel /></Protegida>} />
           <Route path="/mentoria" element={<Protegida><MentoriaPagina /></Protegida>} />
+          <Route path="/curso/:curso/:aula?" element={<Protegida><CursoPagina /></Protegida>} />
           <Route path="/perfil" element={<Protegida><Perfil /></Protegida>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

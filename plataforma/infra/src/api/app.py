@@ -8,6 +8,8 @@ import json
 import logging
 import os
 import re
+import secrets
+import time
 from datetime import datetime, timedelta, timezone
 
 import boto3
@@ -34,7 +36,11 @@ def usuario(event):
     c = event["requestContext"]["authorizer"]["jwt"]["claims"]
     if c.get("token_use") not in (None, "id"):
         raise PermissionError("use o id token")
-    return {"sub": c["sub"], "email": str(c.get("email", "")).lower(), "nome": c.get("name", "")}
+    grupos = c.get("cognito:groups") or ""
+    if isinstance(grupos, str):
+        grupos = [g for g in re.split(r"[\[\],\s]+", grupos) if g]
+    return {"sub": c["sub"], "email": str(c.get("email", "")).lower(), "nome": c.get("name", ""),
+            "equipe": "equipe" in grupos}
 
 
 def _data(txt):
@@ -117,5 +123,114 @@ def handler(event, context):
                 return resposta(403, {"erro": "Seu mês de mentoria terminou. Compre de novo para continuar."})
             return resposta(403, {"erro": "Esta área é para alunos da mentoria."})
         return resposta(200, {**CONTEUDO["mentoria"], "expiraEm": m["expiraEm"]})
+
+    if rota.startswith(("GET /cursos/", "GET /aulas/", "POST /aulas/", "DELETE /aulas/")):
+        return cursos_e_comentarios(event, rota, u)
+
+    return resposta(404, {"erro": "Rota não encontrada."})
+
+
+# ---------------- cursos e comentários ----------------
+MAX_TEXTO = 2000
+LIMITE_HORA = 20  # comentários por pessoa por hora
+
+
+def aula_valida(curso, aula=None):
+    c = CONTEUDO.get("cursos", {}).get(curso)
+    if not c:
+        return None
+    if aula is None:
+        return c
+    return c if any(a["id"] == aula for a in c["aulas"]) else None
+
+
+def limpar_texto(txt):
+    txt = re.sub(r"[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e]", "", str(txt or "")).replace("\r\n", "\n")
+    txt = re.sub(r"\n{3,}", "\n\n", txt).strip()
+    return txt[:MAX_TEXTO]
+
+
+def publico(item, u):
+    removido = bool(item.get("removido"))
+    return {"id": item["SK"][4:], "pai": item.get("pai"), "criadoEm": item["criadoEm"],
+            "autor": {"nome": "" if removido else item.get("autorNome", ""), "equipe": bool(item.get("autorEquipe"))},
+            "texto": "" if removido else item["texto"], "removido": removido,
+            "meu": item.get("autorSub") == u["sub"]}
+
+
+def cursos_e_comentarios(event, rota, u):
+    pp = event.get("pathParameters") or {}
+    curso, aula = pp.get("curso", ""), pp.get("aula")
+
+    if rota == "GET /cursos/{curso}":
+        c = aula_valida(curso)
+        return resposta(200, {"id": curso, **c}) if c else resposta(404, {"erro": "Curso não encontrado."})
+
+    if not aula_valida(curso, aula):
+        return resposta(404, {"erro": "Aula não encontrada."})
+    pk = f"AULA#{curso}#{aula}"
+
+    if rota == "GET /aulas/{curso}/{aula}/comentarios":
+        itens, kw = [], {"KeyConditionExpression": Key("PK").eq(pk) & Key("SK").begins_with("COM#")}
+        while len(itens) < 2000:
+            r = TABELA.query(**kw)
+            itens += r["Items"]
+            if "LastEvaluatedKey" not in r:
+                break
+            kw["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+        return resposta(200, {"comentarios": [publico(i, u) for i in itens], "equipe": u["equipe"]})
+
+    if rota == "POST /aulas/{curso}/{aula}/comentarios":
+        try:
+            dados = json.loads(event.get("body") or "{}")
+        except json.JSONDecodeError:
+            dados = {}
+        texto = limpar_texto(dados.get("texto"))
+        if len(texto) < 2:
+            return resposta(400, {"erro": "Escreva alguma coisa antes de enviar."})
+        pai = dados.get("pai")
+        nivel = 0
+        if pai:
+            if not re.fullmatch(r"[0-9T:\-]+_[0-9a-f]{12}", str(pai)):
+                return resposta(400, {"erro": "Comentário original não encontrado."})
+            p = TABELA.get_item(Key={"PK": pk, "SK": f"COM#{pai}"}).get("Item")
+            if not p:
+                return resposta(400, {"erro": "Comentário original não encontrado."})
+            nivel = int(p.get("nivel", 0)) + 1
+
+        # limite por hora (contador que expira sozinho)
+        hora = int(time.time() // 3600)
+        try:
+            TABELA.update_item(Key={"PK": f"LIMITE#COM#{u['sub']}", "SK": str(hora)},
+                               UpdateExpression="ADD n :um SET expira = :e",
+                               ConditionExpression="attribute_not_exists(n) OR n < :max",
+                               ExpressionAttributeValues={":um": 1, ":max": LIMITE_HORA, ":e": (hora + 2) * 3600})
+        except TABELA.meta.client.exceptions.ConditionalCheckFailedException:
+            return resposta(429, {"erro": "Muitos comentários em pouco tempo. Tente de novo daqui a pouco."})
+
+        eu = perfil(u)
+        agora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        cid = f"{agora}_{secrets.token_hex(6)}"
+        item = {"PK": pk, "SK": f"COM#{cid}", "texto": texto, "autorSub": u["sub"], "autorNome": eu["nome"],
+                "autorEquipe": u["equipe"], "criadoEm": agora + "Z", "nivel": nivel}
+        if pai:
+            item["pai"] = pai
+        TABELA.put_item(Item=item)
+        return resposta(201, {"comentario": publico(item, u)})
+
+    if rota == "DELETE /aulas/{curso}/{aula}/comentarios/{id}":
+        cid = pp.get("id", "")
+        if not re.fullmatch(r"[0-9T:\-]+_[0-9a-f]{12}", cid):
+            return resposta(404, {"erro": "Comentário não encontrado."})
+        item = TABELA.get_item(Key={"PK": pk, "SK": f"COM#{cid}"}).get("Item")
+        if not item:
+            return resposta(404, {"erro": "Comentário não encontrado."})
+        if item.get("autorSub") != u["sub"] and not u["equipe"]:
+            return resposta(403, {"erro": "Você só pode remover os seus comentários."})
+        # mantém o item (as respostas continuam no lugar), mas apaga o conteúdo
+        TABELA.update_item(Key={"PK": pk, "SK": f"COM#{cid}"},
+                           UpdateExpression="SET removido = :t, texto = :v, removidoPor = :p",
+                           ExpressionAttributeValues={":t": True, ":v": "", ":p": u["sub"]})
+        return resposta(200, {"ok": True})
 
     return resposta(404, {"erro": "Rota não encontrada."})
