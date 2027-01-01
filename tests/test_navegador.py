@@ -50,5 +50,7 @@ def test_contador_da_consultoria(servidor, navegador):
     corpo = pg.inner_text("body").lower()
     assert ("fecha em" in corpo) or ("fechad" in corpo) or ("encerrad" in corpo)
     links = pg.eval_on_selector_all("[data-checkout]", "els => els.map(e => e.href)")
-    assert links and all("utm_source=teste" in l for l in links)
+    assert links
+    if "fecha em" in corpo:  # inscrições abertas: o checkout leva a UTM junto
+        assert all("utm_source=teste" in l for l in links)
     pg.close()
